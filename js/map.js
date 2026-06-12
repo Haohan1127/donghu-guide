@@ -1,0 +1,404 @@
+function wgs84ToGcj02(lng, lat) {
+    var a = 6378245.0;
+    var ee = 0.00669342162296594323;
+    var dLat = transformLat(lng - 105.0, lat - 35.0);
+    var dLng = transformLng(lng - 105.0, lat - 35.0);
+    var radLat = lat / 180.0 * Math.PI;
+    var magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    var sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+    dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+    return [lng + dLng, lat + dLat];
+}
+
+function transformLat(x, y) {
+    var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    ret += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+    ret += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320.0 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+    return ret;
+}
+
+function transformLng(x, y) {
+    var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    ret += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+    ret += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+    return ret;
+}
+
+function gcj(wgsLng, wgsLat) {
+    var r = wgs84ToGcj02(wgsLng, wgsLat);
+    return [r[1], r[0]];
+}
+
+const eastLakeCenter = gcj(114.395, 30.556);
+
+const scenicSpots = [
+    { id: 1,  name: '听涛景区',   wgsLng: 114.378, wgsLat: 30.562, type: 'main', icon: '🏛️', tags: ['楚文化','屈原','免费'],
+      desc: '东湖最早开发的景区，以纪念屈原为主题。内有行吟阁、屈原纪念馆、鲁迅广场等文化景点，湖岸线曲折，绿树成荫，是感受楚文化的最佳去处。' },
+    { id: 2,  name: '磨山景区',   wgsLng: 114.408, wgsLat: 30.548, type: 'main', icon: '⛰️', tags: ['登山','楚天台','花海'],
+      desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。"十里磨山，八里花海"是春日磨山的真实写照。' },
+    { id: 3,  name: '落雁景区',   wgsLng: 114.415, wgsLat: 30.578, type: 'main', icon: '🦆', tags: ['湿地','观鸟','浪漫'],
+      desc: '以湿地生态闻名，是候鸟迁徙的重要栖息地。景区内芦苇荡漾，水鸟翩跹，鹊桥相会、雁洲索桥是必打卡的浪漫景点。' },
+    { id: 4,  name: '吹笛景区',   wgsLng: 114.425, wgsLat: 30.538, type: 'main', icon: '🌲', tags: ['森林','亲子','动物'],
+      desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。' },
+    { id: 5,  name: '珞洪景区',   wgsLng: 114.365, wgsLat: 30.543, type: 'main', icon: '🏫', tags: ['武汉大学','樱花','人文'],
+      desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道、老斋舍、凌波门栈桥，每一步都是风景。' },
+    { id: 6,  name: '东湖绿道',   wgsLng: 114.392, wgsLat: 30.565, type: 'route', icon: '🚴', tags: ['骑行','徒步','健身'],
+      desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。可骑行、徒步、慢跑，被誉为"武汉最美绿道"。' },
+    { id: 7,  name: '湖北省博物馆', wgsLng: 114.368, wgsLat: 30.564, type: 'culture', icon: '🏛️', tags: ['博物馆','编钟','国宝','免费'],
+      desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。免费参观，需提前预约。位于东湖听涛景区旁。' },
+    { id: 8,  name: '东湖樱花园', wgsLng: 114.402, wgsLat: 30.552, type: 'garden', icon: '🌸', tags: ['樱花','春季','摄影'],
+      desc: '世界三大樱花园之一，种植樱花树超万株。每年3月中下旬至4月上旬为最佳观赏期，夜樱赏花更是如梦如幻。' },
+    { id: 9,  name: '东湖梅园',   wgsLng: 114.405, wgsLat: 30.555, type: 'garden', icon: '🌺', tags: ['梅花','冬季','园林'],
+      desc: '中国四大梅园之一，拥有梅花品种320余个。深冬至早春（1-3月）是赏梅佳期，"踏雪寻梅"别有韵味。' },
+    { id: 10, name: '楚城',       wgsLng: 114.410, wgsLat: 30.550, type: 'culture', icon: '🏯', tags: ['楚文化','仿古','观景'],
+      desc: '磨山景区内的楚文化主题园区，有仿古楚国城楼、楚市、楚才园等。登城楼可俯瞰东湖全景，气势恢宏。' },
+    { id: 11, name: '梨园广场',   wgsLng: 114.380, wgsLat: 30.570, type: 'entrance', icon: '🚪', tags: ['入口','地铁','餐饮'],
+      desc: '东湖听涛景区主入口，地铁8号线梨园站直达。广场宽敞，是游客集散和休憩的主要场所，周边餐饮配套齐全。' },
+    { id: 12, name: '磨山索道',   wgsLng: 114.412, wgsLat: 30.547, type: 'facility', icon: '🚡', tags: ['索道','观光','全景'],
+      desc: '连接磨山南门至楚天台的观光索道，全长约800米。乘坐索道可俯瞰东湖全景和磨山花海。' },
+    { id: 13, name: '东湖海洋乐园', wgsLng: 114.374, wgsLat: 30.569, type: 'entertainment', icon: '🐬', tags: ['海洋馆','亲子','表演'],
+      desc: '包含海底世界、飞鸟世界、水世界等场馆。海豚表演、企鹅馆、水母宫深受亲子家庭喜爱。' },
+    { id: 14, name: '行吟阁',     wgsLng: 114.382, wgsLat: 30.560, type: 'culture', icon: '🏯', tags: ['屈原','古建筑','打卡'],
+      desc: '听涛景区核心建筑，为纪念屈原而建。三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。' },
+    { id: 15, name: '雁洲索桥',   wgsLng: 114.418, wgsLat: 30.580, type: 'scenic', icon: '🌉', tags: ['索桥','浪漫','拍照'],
+      desc: '落雁景区标志性景点，长120米的铁索桥横跨湖面。桥上可赏湖光山色，常有情侣在此挂锁许愿。' }
+];
+
+scenicSpots.forEach(function(s) {
+    var gc = gcj(s.wgsLng, s.wgsLat);
+    s.lat = gc[0];
+    s.lng = gc[1];
+});
+
+const lakeWgsCoords = [
+    [30.585,114.370],[30.583,114.385],[30.582,114.400],[30.580,114.420],[30.575,114.430],
+    [30.565,114.432],[30.555,114.430],[30.540,114.425],[30.535,114.418],[30.532,114.408],
+    [30.535,114.395],[30.538,114.385],[30.542,114.370],[30.548,114.360],[30.555,114.358],
+    [30.562,114.360],[30.570,114.358],[30.578,114.362],[30.585,114.370]
+];
+const lakeCoords = lakeWgsCoords.map(function(p) { return gcj(p[1], p[0]); });
+
+const maxBoundsSW = gcj(114.32, 30.49);
+const maxBoundsNE = gcj(114.46, 30.63);
+
+const recommendedRoutes = [
+    { name: '经典一日游', desc: '听涛景区 → 湖北省博物馆 → 东湖绿道骑行 → 磨山景区 → 樱花园/梅园', time: '约6-8小时', transport: '步行+骑行+观光车' },
+    { name: '亲子欢乐游', desc: '东湖海洋乐园 → 吹笛景区猴山 → 磨山索道 → 东湖绿道亲子骑行', time: '约5-6小时', transport: '步行+索道+观光车' },
+    { name: '文化深度游', desc: '湖北省博物馆 → 行吟阁 → 楚城 → 楚天台 → 屈原纪念馆', time: '约5-7小时', transport: '步行' },
+    { name: '浪漫打卡游', desc: '凌波门日出 → 珞洪景区樱花 → 雁洲索桥 → 落雁景区落日', time: '约4-6小时', transport: '步行+骑行' },
+    { name: '环湖骑行游', desc: '梨园广场出发 → 东湖绿道全程 → 途经五大景区 → 返回梨园', time: '约4-5小时（全程约30km）', transport: '骑行' }
+];
+
+var map;
+var currentView = '2d';
+var userLocationMarker = null;
+var userAccuracyCircle = null;
+var userLocation = null;
+var locationWatchId = null;
+var navLine = null;
+var navEndMarker = null;
+var currentDestination = null;
+
+function initMap() {
+    map = L.map('eastLakeMap', {
+        center: eastLakeCenter,
+        zoom: 13,
+        zoomControl: false,
+        attributionControl: false,
+        maxBounds: [maxBoundsSW, maxBoundsNE],
+        maxBoundsViscosity: 0.5,
+        fadeAnimation: true,
+        zoomAnimation: true
+    });
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.attribution({ position: 'bottomleft', prefix: '© 武汉东湖智慧导览' }).addTo(map);
+
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+        subdomains: ['1', '2', '3', '4'],
+        maxZoom: 18,
+        className: 'amap-tile'
+    }).addTo(map);
+
+    addScenicMarkers();
+    addLakePolygon();
+    initLocateButton();
+
+    setTimeout(function() {
+        var el = document.getElementById('mapLoading');
+        if (el) el.classList.add('hidden');
+    }, 2000);
+}
+
+function addLakePolygon() {
+    var poly = L.polygon(lakeCoords, {
+        color: 'rgba(79,172,254,0.35)',
+        fillColor: 'rgba(79,172,254,0.06)',
+        fillOpacity: 0.5,
+        weight: 2.5,
+        dashArray: '8 10'
+    }).addTo(map);
+    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积约33平方公里</span>');
+}
+
+function createCustomIcon(spot) {
+    var size = spot.type === 'main' ? 42 : 34;
+    var color = spot.type === 'main' ? '#4facfe' :
+                spot.type === 'garden' ? '#ff6b9d' :
+                spot.type === 'culture' ? '#ffa502' :
+                spot.type === 'entertainment' ? '#7bed9f' :
+                spot.type === 'entrance' ? '#70a1ff' : '#a29bfe';
+
+    var svgIcon =
+    '<svg width="' + size + '" height="' + (size+12) + '" viewBox="0 0 ' + size + ' ' + (size+12) + '" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs>' +
+    '<filter id="sd_' + spot.id + '"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="' + color + '" flood-opacity="0.45"/></filter>' +
+    '<linearGradient id="g_' + spot.id + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+    '<stop offset="0%" stop-color="' + color + '" stop-opacity="1"/>' +
+    '<stop offset="100%" stop-color="' + color + '" stop-opacity="0.85"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M' + (size/2) + ' 0 C' + (size/2-9) + ' ' + (size/2-10) + ' 0 ' + (size/2) + ' ' + (size/2) + ' ' + (size+10) +
+    ' C' + size + ' ' + (size/2) + ' ' + (size/2+9) + ' ' + (size/2-10) + ' ' + (size/2) + ' 0Z" fill="url(#g_' + spot.id + ')" filter="url(#sd_' + spot.id + ')" stroke="white" stroke-width="2"/>' +
+    '<circle cx="' + (size/2) + '" cy="' + (size/2-3) + '" r="' + (size/4-1) + '" fill="white" opacity="0.95"/>' +
+    '<text x="' + (size/2) + '" y="' + (size/2+2) + '" text-anchor="middle" font-size="' + (size/3) + '" style="font-family:Segoe UI Emoji,Apple Color Emoji,sans-serif">' + spot.icon + '</text></svg>';
+
+    return L.divIcon({
+        className: 'custom-marker',
+        html: svgIcon,
+        iconSize: [size, size+12],
+        iconAnchor: [size/2, size+12],
+        popupAnchor: [0, -(size+14)]
+    });
+}
+
+function addScenicMarkers() {
+    scenicSpots.forEach(function(spot) {
+        var marker = L.marker([spot.lat, spot.lng], { icon: createCustomIcon(spot) }).addTo(map);
+
+        var popupHtml =
+        '<div class="popup-content">' +
+        '<h3>' + spot.icon + ' ' + spot.name + '</h3>' +
+        '<p>' + spot.desc + '</p>' +
+        '<div class="popup-tags">' + spot.tags.map(function(t){ return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
+        '<div class="popup-actions">' +
+        '<button onclick="window._navTo(' + spot.lat + ',' + spot.lng + ')" class="popup-btn popup-btn-primary"> 导航到此</button>' +
+        '<button onclick="window._askAI(' + spot.wgsLng + ',' + spot.wgsLat + ',\'' + spot.name.replace(/'/g,"\\'") + '\')" class="popup-btn popup-btn-secondary"> 问问小智</button>' +
+        '</div></div>';
+
+        marker.bindPopup(popupHtml, { className: 'spot-popup', maxWidth: 320, closeButton: true });
+
+        marker.on('click', function() {
+            map.flyTo([spot.lat, spot.lng], 16, { duration: 1.2 });
+        });
+
+        marker.bindTooltip(spot.name, {
+            direction: 'top',
+            offset: [0, -(spot.type === 'main' ? 52 : 44)],
+            className: 'spot-tooltip',
+            opacity: 0.9
+        });
+    });
+}
+
+window._navTo = function(lat, lng) {
+    navigateToSpot(lat, lng);
+};
+
+window._askAI = function(wgsLng, wgsLat, name) {
+    if (typeof addBotMessage === 'function') {
+        var spot = scenicSpots.find(function(s) { return s.name === name; });
+        if (spot) addBotMessage('关于【' + spot.name + '】' + spot.desc);
+    }
+    var input = document.getElementById('chatInput');
+    if (input) {
+        input.value = '介绍一下' + name;
+        document.getElementById('chatPanel').classList.remove('collapsed');
+        var btn = document.getElementById('sendBtn');
+        if (btn) btn.click();
+    }
+};
+
+function initLocateButton() {
+    var LocateControl = L.Control.extend({
+        options: { position: 'bottomright' },
+        onAdd: function() {
+            var div = L.DomUtil.create('div', 'locate-control');
+            div.innerHTML = '<button class="locate-btn" id="locateBtn" title="">📍</button>';
+            L.DomEvent.disableClickPropagation(div);
+            L.DomEvent.on(div.querySelector('button'), 'click', toggleGPS);
+            return div;
+        }
+    });
+    new LocateControl().addTo(map);
+}
+
+function toggleGPS() {
+    var btn = document.getElementById('locateBtn');
+    if (locationWatchId !== null) {
+        stopGPS();
+        btn.classList.remove('active');
+        return;
+    }
+    if (!navigator.geolocation) { alert('浏览器不支持地理定位'); return; }
+
+    btn.classList.add('active');
+    btn.textContent = '⏳';
+
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        updateUserLocation(pos);
+        btn.textContent = '📍';
+        map.setView([pos.coords.latitude, pos.coords.longitude], 16, { animate: true });
+        locationWatchId = navigator.geolocation.watchPosition(updateUserLocation, function(){}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+    }, function(err) {
+        btn.classList.remove('active');
+        btn.textContent = '📍';
+        alert('无法获取位置，请检查GPS权限');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
+function updateUserLocation(pos) {
+    var lat = pos.coords.latitude, lng = pos.coords.longitude, accuracy = pos.coords.accuracy;
+    userLocation = [lat, lng];
+    if (userLocationMarker) {
+        userLocationMarker.setLatLng([lat, lng]);
+    } else {
+        var icon = L.divIcon({ className: 'gps-marker', html: '<div class="gps-dot"></div><div class="gps-pulse"></div>', iconSize: [28,28], iconAnchor: [14,14] });
+        userLocationMarker = L.marker([lat, lng], { icon: icon, zIndexOffset: 999 }).addTo(map);
+    }
+    if (userAccuracyCircle) {
+        userAccuracyCircle.setLatLng([lat, lng]);
+        userAccuracyCircle.setRadius(accuracy);
+    } else {
+        userAccuracyCircle = L.circle([lat, lng], { radius: accuracy, color: 'rgba(79,172,254,0.3)', fillColor: 'rgba(79,172,254,0.08)', fillOpacity: 0.5, weight: 1, interactive: false }).addTo(map);
+    }
+}
+
+function stopGPS() {
+    if (locationWatchId !== null) { navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; }
+    if (userLocationMarker) { map.removeLayer(userLocationMarker); userLocationMarker = null; }
+    if (userAccuracyCircle) { map.removeLayer(userAccuracyCircle); userAccuracyCircle = null; }
+    userLocation = null;
+}
+
+function navigateToSpot(lat, lng) {
+    currentDestination = [lat, lng];
+    map.flyTo([lat, lng], 16, { duration: 1.5 });
+
+    setTimeout(function() {
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.Marker && layer.getLatLng) {
+                var ll = layer.getLatLng();
+                if (Math.abs(ll.lat - lat) < 0.0001 && Math.abs(ll.lng - lng) < 0.0001) {
+                    layer.openPopup();
+                }
+            }
+        });
+    }, 1600);
+
+    drawNavLine(lat, lng);
+}
+
+function drawNavLine(destLat, destLng) {
+    clearNavLine();
+
+    var startLat, startLng;
+    if (userLocation) { startLat = userLocation[0]; startLng = userLocation[1]; }
+    else { var c = map.getCenter(); startLat = c.lat; startLng = c.lng; }
+
+    navLine = L.polyline([[startLat,startLng],[destLat,destLng]], {
+        color: '#4facfe', weight: 4, opacity: 0.7, dashArray: '10 6', lineCap: 'round'
+    }).addTo(map);
+
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
+    navEndMarker = L.marker([destLat, destLng], { icon: endIcon }).addTo(map);
+
+    var dist = haversineDistance(startLat, startLng, destLat, destLng);
+    showNavInfo(dist);
+}
+
+function haversineDistance(lat1, lng1, lat2, lng2) {
+    var R = 6371;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return (R * c * 1000);
+}
+
+function showNavInfo(distM) {
+    var distKm = (distM / 1000).toFixed(1);
+    var walkMin = Math.round(distM / 83);
+    var bikeMin = Math.round(distM / 250);
+    var walkStr = walkMin < 1 ? '<1分钟' : walkMin >= 60 ? Math.floor(walkMin/60) + '小时' + (walkMin%60) + '分钟' : walkMin + '分钟';
+    var bikeStr = bikeMin < 1 ? '<1分钟' : bikeMin >= 60 ? Math.floor(bikeMin/60) + '小时' + (bikeMin%60) + '分钟' : bikeMin + '分钟';
+
+    var panel = document.getElementById('routeInfoPanel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'routeInfoPanel';
+        panel.className = 'route-info-panel';
+        document.getElementById('mapPanel').appendChild(panel);
+    }
+
+    panel.innerHTML =
+    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
+    '<div class="route-summary">' +
+    '<span class="route-mode-badge"> 景区导航</span>' +
+    '<div class="route-stats"><span class="route-stat"> ' + distKm + ' km</span><span class="route-stat"> 步行约' + walkStr + '</span><span class="route-stat"> 骑行约' + bikeStr + '</span></div>' +
+    '</div>' +
+    '<div class="route-tips">  虚线为直线方向参考。景区内请沿绿道和步道行走，点击地图上的景点标记可实时导航。点击 ✕ 或右侧清除按钮取消导航。</div>';
+
+    panel.style.display = 'block';
+    panel.classList.add('visible');
+
+    var clearBtn = document.getElementById('navClearBtn');
+    if (clearBtn) clearBtn.style.display = 'flex';
+}
+
+function clearNavLine() {
+    if (navLine) { map.removeLayer(navLine); navLine = null; }
+    if (navEndMarker) { map.removeLayer(navEndMarker); navEndMarker = null; }
+    currentDestination = null;
+    var panel = document.getElementById('routeInfoPanel');
+    if (panel) { panel.classList.remove('visible'); panel.style.display = 'none'; }
+    var clearBtn = document.getElementById('navClearBtn');
+    if (clearBtn) clearBtn.style.display = 'none';
+}
+
+window._clearNav = clearNavLine;
+
+function setMapView(mode) {
+    var mapPanel = document.getElementById('mapPanel');
+    var mapEl = document.getElementById('eastLakeMap');
+    mapEl.style.transition = 'all 0.6s cubic-bezier(0.25,0.46,0.45,0.94)';
+    mapPanel.classList.remove('perspective-3d');
+
+    if (mode === '3d') {
+        mapPanel.classList.add('perspective-3d');
+        mapEl.style.transform = '';
+        mapEl.style.filter = 'none';
+        mapEl.style.boxShadow = '0 20px 60px rgba(0,0,0,0.5)';
+        mapEl.style.borderRadius = '12px';
+    } else {
+        mapEl.style.transform = 'none';
+        mapEl.style.filter = 'none';
+        mapEl.style.borderRadius = '0';
+        mapEl.style.boxShadow = 'none';
+    }
+    currentView = mode;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    initMap();
+    setMapView('2d');
+});
+
+window.navigateToSpot = navigateToSpot;
+window.scenicSpots = scenicSpots;
+window.recommendedRoutes = recommendedRoutes;
+window.setMapView = setMapView;
+window.clearNavLine = clearNavLine;
