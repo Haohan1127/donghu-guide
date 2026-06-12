@@ -104,11 +104,44 @@ const scenicSpots = [
 
 var mainSpotGcj = {};
 scenicSpots.forEach(function(s) {
-    var gc = gcj(s.wgsLng, s.wgsLat);
-    s.lat = gc[0];
-    s.lng = gc[1];
-    mainSpotGcj[s.id] = { lat: gc[0], lng: gc[1] };
+    s.lat = s.wgsLat;
+    s.lng = s.wgsLng;
+    mainSpotGcj[s.id] = { lat: s.wgsLat, lng: s.wgsLng };
 });
+
+if (AMAP_KEY) {
+    var pendingGeocode = scenicSpots.length;
+    scenicSpots.forEach(function(s) {
+        var url = 'https://restapi.amap.com/v3/geocode/geo?address=' + encodeURIComponent(s.name) + '&city=武汉&key=' + AMAP_KEY;
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.timeout = 8000;
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data.status === '1' && data.geocodes && data.geocodes.length > 0) {
+                        var loc = data.geocodes[0].location.split(',');
+                        s.lat = parseFloat(loc[1]);
+                        s.lng = parseFloat(loc[0]);
+                        mainSpotGcj[s.id] = { lat: s.lat, lng: s.lng };
+                        console.log('[geocode] ' + s.name + ' -> ' + s.lat.toFixed(5) + ',' + s.lng.toFixed(5));
+                    }
+                } catch(e) {}
+            }
+            pendingGeocode--;
+            if (pendingGeocode === 0) {
+                fixSubSpotCoords();
+                console.log('[subSpots] geocoded, 磨山spots:', JSON.stringify(subSpotsData[2].spots.map(function(s){return s.name+':['+s.lat.toFixed(4)+','+s.lng.toFixed(4)+']';})));
+                if (typeof initMap === 'function') initMap();
+                setMapView('2d');
+            }
+        };
+        xhr.onerror = function() { pendingGeocode--; if (pendingGeocode === 0) { fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
+        xhr.ontimeout = function() { pendingGeocode--; if (pendingGeocode === 0) { fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
+        xhr.send();
+    });
+}
 
 const lakeWgsCoords = [
     [30.585,114.370],[30.583,114.385],[30.582,114.400],[30.580,114.420],[30.575,114.430],
@@ -257,12 +290,7 @@ const subSpotsData = {
 
 window.subSpotsData = subSpotsData;
 
-var mainSpotGcj = {};
-scenicSpots.forEach(function(s) {
-    mainSpotGcj[s.id] = { lat: s.lat, lng: s.lng };
-});
-
-(function fixSubSpotCoords() {
+function fixSubSpotCoords() {
     var areaOffsets = {
         1: { baseId: 1, spots: { s1:[0.000,-0.002], s2:[-0.001,-0.001], s3:[0.001,0.001], s4:[-0.002,0.002], s5:[-0.001,-0.003] } },
         2: { baseId: 2, spots: { s6:[0.001,0.001], s7:[-0.001,0.000], s8:[-0.002,0.001], s9:[0.002,0.000], s10:[0.000,0.002], s11:[0.003,-0.001] } },
@@ -290,9 +318,7 @@ scenicSpots.forEach(function(s) {
             }
         });
     });
-})();
-
-console.log('[subSpots] v3.2 fixed, 磨山spots:', JSON.stringify(subSpotsData[2].spots.map(function(s){return s.name+':['+s.lat.toFixed(4)+','+s.lng.toFixed(4)+']';})));
+}
 
 var currentSubMarkers = [];
 var currentSubAreaId = null;
@@ -1100,6 +1126,8 @@ function setMapView(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    initMap();
-    setMapView('2d');
+    if (!AMAP_KEY) {
+        initMap();
+        setMapView('2d');
+    }
 });
