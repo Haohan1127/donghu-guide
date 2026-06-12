@@ -143,64 +143,112 @@ const recommendedRoutes = [
 
 const subSpotsData = {
     1: {
-        name: '听涛景区',
-        desc: '东湖最早开发的景区，以纪念屈原为主题，楚文化氛围浓厚。湖岸线曲折蜿蜒，绿树成荫，亭台楼阁错落有致。',
+        name: '听涛景区', desc: '东湖最早开发的景区，以纪念屈原为主题，楚文化氛围浓厚。湖岸线曲折蜿蜒，绿树成荫，亭台楼阁错落有致。',
         tips: '免费开放，建议游玩2-3小时。可乘地铁8号线至梨园站。',
         icon: '🏛️',
         spots: [
-            { id: 's1', name: '行吟阁', lng: 114.382, lat: 30.560, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。', tags: ['屈原','古建筑','打卡'] },
-            { id: 's2', name: '屈原纪念馆', lng: 114.381, lat: 30.561, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富，是了解楚文化的绝佳去处。', tags: ['楚辞','文化','展览'] },
-            { id: 's3', name: '鲁迅广场', lng: 114.379, lat: 30.563, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。鲁迅曾多次游览东湖并留下墨宝。', tags: ['鲁迅','休闲','广场'] },
-            { id: 's4', name: '听涛轩', lng: 114.377, lat: 30.564, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵，因此得名。', tags: ['观湖','亭台','休憩'] },
-            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.559, icon: '🏯', desc: '取自"沧浪之水清兮，可以濯吾缨"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
+            { id: 's1', name: '行吟阁', lng: 114.382, lat: 30.560, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。', tags: ['屈原','古建筑','打卡'] },
+            { id: 's2', name: '屈原纪念馆', lng: 114.381, lat: 30.561, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富。', tags: ['楚辞','文化','展览'] },
+            { id: 's3', name: '鲁迅广场', lng: 114.379, lat: 30.563, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。', tags: ['鲁迅','休闲','广场'] },
+            { id: 's4', name: '听涛轩', lng: 114.377, lat: 30.564, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵。', tags: ['观湖','亭台','休憩'] },
+            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.559, icon: '🏯', desc: '取自"沧浪之水清兮"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
         ]
     },
     2: {
-        name: '磨山景区',
-        desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点，集山水花海于一体。',
+        name: '磨山景区', desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。',
         tips: '门票60元/人，建议游玩3-4小时。春秋两季最美，可乘索道上山。',
         icon: '⛰️',
         spots: [
-            { id: 's6', name: '楚天台', lng: 114.409, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景，气势恢宏。', tags: ['观景','地标','楚国'] },
-            { id: 's7', name: '朱碑亭', lng: 114.407, lat: 30.550, icon: '🏯', desc: '为纪念朱德元帅题词而建。"东湖暂让西湖好，今后将比西湖强"即题于此。', tags: ['历史','名人','观景'] },
-            { id: 's8', name: '杜鹃园', lng: 114.406, lat: 30.551, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红，是武汉赏杜鹃的最佳去处。', tags: ['花卉','春季','摄影'] },
-            { id: 's9', name: '楚城', lng: 114.410, lat: 30.550, icon: '🏰', desc: '仿古楚国城楼建筑群，再现两千年前楚国都城风貌。含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
-            { id: 's10', name: '桂花园', lng: 114.405, lat: 30.553, icon: '🌼', desc: '秋季桂花飘香，金桂、银桂、丹桂争相绽放，磨山赏桂是武汉秋季传统。', tags: ['花卉','秋季','园林'] },
-            { id: 's11', name: '磨山索道', lng: 114.412, lat: 30.547, icon: '🚡', desc: '全长约800米观光索道，连接磨山南门至楚天台，空中俯瞰东湖全景的最佳方式。', tags: ['索道','观光','全景'] }
+            { id: 's6', name: '楚天台', lng: 114.409, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景。', tags: ['观景','地标','楚国'] },
+            { id: 's7', name: '朱碑亭', lng: 114.407, lat: 30.550, icon: '🏯', desc: '为纪念朱德元帅题词而建，可远眺东湖与磨山全貌。', tags: ['历史','名人','观景'] },
+            { id: 's8', name: '杜鹃园', lng: 114.406, lat: 30.551, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红。', tags: ['花卉','春季','摄影'] },
+            { id: 's9', name: '楚城', lng: 114.410, lat: 30.550, icon: '🏰', desc: '仿古楚国城楼建筑群，含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
+            { id: 's10', name: '桂花园', lng: 114.405, lat: 30.553, icon: '🌼', desc: '秋季桂花飘香，金桂银桂丹桂争相绽放。', tags: ['花卉','秋季','园林'] },
+            { id: 's11', name: '磨山索道', lng: 114.412, lat: 30.547, icon: '🚡', desc: '全长约800米观光索道，空中俯瞰东湖全景。', tags: ['索道','观光','全景'] }
         ]
     },
     3: {
-        name: '落雁景区',
-        desc: '以湿地生态闻名的浪漫景区，是候鸟迁徙的重要栖息地。芦苇荡漾，水鸟翩跹，鹊桥相会，雁洲索桥是必打卡景点。',
+        name: '落雁景区', desc: '以湿地生态闻名的浪漫景区，是候鸟迁徙的重要栖息地。',
         tips: '门票13元/人，建议游玩2-3小时。黄昏时分最美，适合拍照打卡。',
         icon: '🦆',
         spots: [
-            { id: 's12', name: '雁洲索桥', lng: 114.418, lat: 30.580, icon: '🌉', desc: '落雁景区标志性景点，长120米铁索桥横跨湖面。桥上赏湖光山色，情侣们常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
-            { id: 's13', name: '鹊桥', lng: 114.416, lat: 30.579, icon: '💑', desc: '仿牛郎织女鹊桥相会传说而建，七夕时节最受欢迎。桥身造型优美，是情侣必打卡之地。', tags: ['爱情','打卡','传说'] },
-            { id: 's14', name: '观鸟台', lng: 114.417, lat: 30.581, icon: '🔭', desc: '湿地观鸟最佳位置，可观测白鹭、苍鹭、野鸭等数十种水鸟，秋冬季节候鸟众多。', tags: ['观鸟','湿地','生态'] },
-            { id: 's15', name: '湿地栈道', lng: 114.419, lat: 30.578, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态，聆听鸟鸣蛙叫。', tags: ['栈道','生态','漫步'] }
+            { id: 's12', name: '雁洲索桥', lng: 114.418, lat: 30.580, icon: '🌉', desc: '长120米铁索桥横跨湖面，情侣常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
+            { id: 's13', name: '鹊桥', lng: 114.416, lat: 30.579, icon: '💑', desc: '仿牛郎织女传说而建，七夕时节最受欢迎。', tags: ['爱情','打卡','传说'] },
+            { id: 's14', name: '观鸟台', lng: 114.417, lat: 30.581, icon: '🔭', desc: '可观测白鹭、苍鹭等数十种水鸟，秋冬候鸟众多。', tags: ['观鸟','湿地','生态'] },
+            { id: 's15', name: '湿地栈道', lng: 114.419, lat: 30.578, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态。', tags: ['栈道','生态','漫步'] }
         ]
     },
     4: {
-        name: '吹笛景区',
-        desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。',
-        tips: '免费开放（部分项目收费），建议游玩3-4小时。亲子游首选，有动物互动区。',
+        name: '吹笛景区', desc: '原名马鞍山森林公园，山林野趣浓郁，是亲子游玩的绝佳选择。',
+        tips: '免费开放（部分项目收费），建议游玩3-4小时。',
         icon: '🌲',
         spots: [
-            { id: 's16', name: '猴山', lng: 114.423, lat: 30.540, icon: '🐒', desc: '数十只猕猴自由活动的山林，可近距离观察猴群生活习性，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
-            { id: 's17', name: '太渔桥', lng: 114.426, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布，听松涛阵阵，野趣盎然。', tags: ['古桥','松林','野趣'] },
-            { id: 's18', name: '森林步道', lng: 114.424, lat: 30.539, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，空气清新，是天然氧吧。', tags: ['徒步','森林','健身'] }
+            { id: 's16', name: '猴山', lng: 114.423, lat: 30.540, icon: '🐒', desc: '数十只猕猴自由活动的山林，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
+            { id: 's17', name: '太渔桥', lng: 114.426, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布。', tags: ['古桥','松林','野趣'] },
+            { id: 's18', name: '森林步道', lng: 114.424, lat: 30.539, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，天然氧吧。', tags: ['徒步','森林','健身'] }
         ]
     },
     5: {
-        name: '珞洪景区',
-        desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道年年爆红，凌波门栈桥是东湖日出最美机位。',
+        name: '珞洪景区', desc: '武汉大学与东湖交汇处，人文与自然完美融合。',
         tips: '免费区域为主，樱花季需预约进校。建议早晨前往凌波门看日出。',
         icon: '🏫',
         spots: [
-            { id: 's19', name: '凌波门栈桥', lng: 114.364, lat: 30.542, icon: '🌅', desc: '武大东湖边伸入湖面的栈桥，是东湖日出最美拍摄点，也是武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
-            { id: 's20', name: '樱花大道', lng: 114.366, lat: 30.541, icon: '🌸', desc: '武汉大学最著名的景观道，300米大道两旁樱花树夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
-            { id: 's21', name: '老斋舍', lng: 114.367, lat: 30.540, icon: '🏛️', desc: '武大标志性建筑群，民国风格宿舍楼依山而建。樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
+            { id: 's19', name: '凌波门栈桥', lng: 114.364, lat: 30.542, icon: '🌅', desc: '东湖日出最美拍摄点，武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
+            { id: 's20', name: '樱花大道', lng: 114.366, lat: 30.541, icon: '🌸', desc: '300米大道樱花夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
+            { id: 's21', name: '老斋舍', lng: 114.367, lat: 30.540, icon: '🏛️', desc: '武大标志性民国建筑群，樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
+        ]
+    },
+    7: {
+        name: '湖北省博物馆', desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。',
+        tips: '免费参观需提前预约。开放时间9:00-17:00（周一闭馆）。建议游玩2-3小时。',
+        icon: '🏛️',
+        spots: [
+            { id: 's22', name: '曾侯乙展厅', lng: 114.368, lat: 30.564, icon: '🎵', desc: '展出曾侯乙编钟等改写世界音乐史的国宝，每天有编钟演奏表演。', tags: ['编钟','国宝','演奏'] },
+            { id: 's23', name: '越王勾践剑展厅', lng: 114.368, lat: 30.565, icon: '🗡️', desc: '两千余年不锈的传奇宝剑，剑身菱形暗格花纹精美绝伦。', tags: ['宝剑','传奇','国宝'] },
+            { id: 's24', name: '楚文化展厅', lng: 114.369, lat: 30.564, icon: '🏺', desc: '展示楚国青铜器、漆器、丝织品等，再现灿烂的楚文化。', tags: ['青铜器','漆器','楚文化'] },
+            { id: 's25', name: '临展厅', lng: 114.367, lat: 30.564, icon: '🖼️', desc: '不定期举办国内外文物特展，每次都有不同主题。', tags: ['特展','临时','文化'] }
+        ]
+    },
+    8: {
+        name: '东湖樱花园', desc: '世界三大樱花园之一，种植樱花树超万株，涵盖50余个品种。',
+        tips: '门票60元/人（樱花季），最佳观赏期3月中下旬至4月上旬。夜樱开放18:00-21:30。',
+        icon: '🌸',
+        spots: [
+            { id: 's26', name: '早樱区', lng: 114.401, lat: 30.553, icon: '🌸', desc: '种植河津樱、寒绯樱等早开品种，2月底即可赏花。', tags: ['早樱','粉色','2-3月'] },
+            { id: 's27', name: '染井吉野区', lng: 114.402, lat: 30.552, icon: '🌸', desc: '樱花园核心区，万株染井吉野同时盛放，如云似霞。', tags: ['主景区','白色','3月'] },
+            { id: 's28', name: '夜樱观赏区', lng: 114.402, lat: 30.551, icon: '✨', desc: '夜间灯光秀下的樱花别具梦幻色彩，是摄影爱好者的天堂。', tags: ['夜樱','灯光','梦幻'] },
+            { id: 's29', name: '樱花大道', lng: 114.403, lat: 30.552, icon: '🛤️', desc: '长约500米的樱花长廊，漫步其中仿佛置身粉色隧道。', tags: ['长廊','漫步','拍照'] }
+        ]
+    },
+    9: {
+        name: '东湖梅园', desc: '中国四大梅园之一，拥有梅花品种320余个、万余株。',
+        tips: '门票40元/人（梅花季），最佳观赏期1月至3月。',
+        icon: '🌺',
+        spots: [
+            { id: 's30', name: '古梅区', lng: 114.405, lat: 30.556, icon: '🌳', desc: '树龄超百年的古梅树群，枝干苍劲，花开时暗香浮动。', tags: ['古树','珍稀','百年'] },
+            { id: 's31', name: '品种展示园', lng: 114.404, lat: 30.555, icon: '🌸', desc: '集中展示320余种梅花，含金钱绿萼、白须朱砂等名品。', tags: ['名品','学习','多样'] },
+            { id: 's32', name: '赏梅亭', lng: 114.406, lat: 30.555, icon: '🏯', desc: '位于梅园高处的观景亭，俯瞰梅林花海的最佳位置。', tags: ['观景','拍照','亭台'] }
+        ]
+    },
+    13: {
+        name: '东湖海洋乐园', desc: '包含海底世界、飞鸟世界、水世界等场馆，亲子游玩首选。',
+        tips: '门票120元/人，建议游玩3-4小时。海豚表演每天多场次。',
+        icon: '🐬',
+        spots: [
+            { id: 's33', name: '海底世界', lng: 114.374, lat: 30.569, icon: '🐠', desc: '拥有海底隧道、鲨鱼馆、水母宫等区域，海豚表演最受欢迎。', tags: ['海豚','隧道','表演'] },
+            { id: 's34', name: '飞鸟世界', lng: 114.373, lat: 30.570, icon: '🦜', desc: '开放式鸟类乐园，鹦鹉、孔雀自由飞翔，可近距离互动喂食。', tags: ['鸟类','互动','亲子'] },
+            { id: 's35', name: '水世界', lng: 114.375, lat: 30.570, icon: '🌊', desc: '夏季开放的大型水上乐园，包含造浪池、水滑梯等设施。', tags: ['水上','夏季','娱乐'] }
+        ]
+    },
+    6: {
+        name: '东湖绿道', desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。',
+        tips: '免费开放，共享单车随处可见（约1元/30分钟）。推荐早晨或傍晚骑行。',
+        icon: '🚴',
+        spots: [
+            { id: 's36', name: '湖中道起点', lng: 114.380, lat: 30.570, icon: '▶', desc: '梨园广场出发，全长6km的湖心穿越路段，最经典的绿道段。', tags: ['起点','经典','梨园'] },
+            { id: 's37', name: '爱心岛观景台', lng: 114.388, lat: 30.567, icon: '💚', desc: '湖中道中段观景平台，可俯瞰湖心岛屿，适合拍照打卡。', tags: ['观景','拍照','岛'] },
+            { id: 's38', name: '湖山道交汇', lng: 114.395, lat: 30.562, icon: '🔀', desc: '湖中道与湖山道交汇处，可换线至磨山方向，沿途湖光山色。', tags: ['交汇','换线','分叉'] },
+            { id: 's39', name: '郊野道入口', lng: 114.410, lat: 30.570, icon: '🌿', desc: '进入落雁方向的田园风光段，沿途可赏湿地、农舍、花田。', tags: ['田园','湿地','慢行'] }
         ]
     }
 };
@@ -288,11 +336,14 @@ window.planAreaSubRoute = function(areaId) {
     currentRouteWaypoints = gcjWaypoints;
 
     if (AMAP_KEY) {
+        console.log('[AreaRoute] planning route through', gcjWaypoints.length, 'sub-spots');
         doFetchAmapRouteMulti(gcjWaypoints, 'walking', function(err, route) {
             if (err) {
+                console.log('[AreaRoute] Amap failed:', err);
                 drawFallbackLine(gcjWaypoints[0][1], gcjWaypoints[0][0], gcjWaypoints[gcjWaypoints.length - 1][1], gcjWaypoints[gcjWaypoints.length - 1][0]);
                 return;
             }
+            console.log('[AreaRoute] route received, distance:', route.distance, 'coords:', route.geometry.coordinates.length);
             displayRouteOnMap(route);
             showRouteInstructions(route);
         });
@@ -618,17 +669,20 @@ function doFetchAmapRouteMulti(waypointGcjList, mode, callback) {
 
     var combinedRoute = { distance: 0, duration: 0, geometry: { coordinates: [] }, steps: [], legs: [] };
     var idx = 0;
+    var totalSegments = waypointGcjList.length - 1;
 
     function fetchNext() {
-        if (idx >= waypointGcjList.length - 1) {
+        if (idx >= totalSegments) {
+            console.log('[MultiRoute] all', totalSegments, 'segments done, combined distance:', combinedRoute.distance, 'coords:', combinedRoute.geometry.coordinates.length);
             callback(null, combinedRoute);
             return;
         }
         var origin = waypointGcjList[idx][0].toFixed(6) + ',' + waypointGcjList[idx][1].toFixed(6);
         var dest = waypointGcjList[idx + 1][0].toFixed(6) + ',' + waypointGcjList[idx + 1][1].toFixed(6);
         var url = baseUrl + '?origin=' + origin + '&destination=' + dest + '&key=' + AMAP_KEY;
+        console.log('[MultiRoute] fetching segment', idx + 1, '/', totalSegments);
         fetchSingleAmapRoute(url, function(err, seg) {
-            if (err) { callback(err); return; }
+            if (err) { console.log('[MultiRoute] segment', idx + 1, 'failed:', err); callback(err); return; }
             combinedRoute.distance += seg.distance;
             combinedRoute.duration += seg.duration;
             seg.geometry.coordinates.forEach(function(c) { combinedRoute.geometry.coordinates.push(c); });
