@@ -102,10 +102,12 @@ const scenicSpots = [
       photo: '' }
 ];
 
+var mainSpotGcj = {};
 scenicSpots.forEach(function(s) {
     var gc = gcj(s.wgsLng, s.wgsLat);
     s.lat = gc[0];
     s.lng = gc[1];
+    mainSpotGcj[s.id] = { lat: gc[0], lng: gc[1] };
 });
 
 const lakeWgsCoords = [
