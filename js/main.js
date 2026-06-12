@@ -46,7 +46,7 @@ function showSpotList() {
     var messages = document.getElementById('chatMessages');
     messages.innerHTML = '';
 
-    var html = '<div class="msg bot-msg"><div class="msg-avatar">📍</div><div class="msg-bubble"><strong>东湖景点列表（共' + window.scenicSpots.length + '处）</strong>';
+    var html = '<div class="msg bot-msg"><div class="msg-avatar">📍</div><div class="msg-bubble"><strong>景点列表（共' + window.scenicSpots.length + '处）</strong>';
 
     window.scenicSpots.forEach(function(spot) {
         var typeLabel = spot.type === 'main' ? '核心景区' : spot.type === 'garden' ? '花园' : spot.type === 'culture' ? '人文' : spot.type === 'entertainment' ? '娱乐' : spot.type === 'entrance' ? '入口' : spot.type === 'facility' ? '设施' : '景点';

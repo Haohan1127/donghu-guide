@@ -301,7 +301,7 @@ function initMap() {
     map = L.map('eastLakeMap', mapOpts);
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.control.attribution({ position: 'bottomleft', prefix: '© 武汉东湖智慧导览' }).addTo(map);
+    L.control.attribution({ position: 'bottomleft', prefix: '© ' + (areaConfig.name || '景区') + '智慧导览' }).addTo(map);
 
     L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
         subdomains: ['1', '2', '3', '4'],
@@ -327,7 +327,7 @@ function addLakePolygon() {
         weight: 2.5,
         dashArray: '8 10'
     }).addTo(map);
-    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积约33平方公里</span>');
+    poly.bindPopup('<strong style="color:#4facfe;">' + (areaConfig.name || '') + '</strong><br><span style="font-size:0.85rem;">5A级旅游景区</span>');
 }
 
 function createCustomIcon(spot) {
