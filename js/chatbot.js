@@ -1,4 +1,4 @@
-const knowledgeBase = {
+var knowledgeBase = typeof areaKnowledgeBase !== 'undefined' ? areaKnowledgeBase : (function() { var kb = {
     overview: {
         keywords: ['介绍', '概况', '是什么', '有多大', '介绍', '概述', '简介', '是什么'],
         response: '🌊 **欢迎来到智慧导览系统！**\n\n我是你的专属景区导览助手，可以帮你：\n\n📍 **查看景点**：点击导航栏"景点列表"或在聊天中询问\n🗺️ **地图导航**：点击景点标记使用真实路径导航\n🛤️ **路线规划**：点击"推荐路线"自定义游览线路\n🎫 **景区信息**：问我门票、交通、美食等问题\n\n💡 试试问我这些问题：\n• 有什么好玩的景点？\n• 推荐一条游览路线\n• 怎么到达这个景区？'
@@ -64,6 +64,7 @@ const knowledgeBase = {
         response: '🧭 **景点导航指南**\n\n在地图上点击任意景点标记，然后点击弹窗中的 **"导航到此"** 按钮，系统会自动规划路线！\n\n🚶 **步行路线**（默认）：基于真实道路数据，显示逐向转弯指引。\n\n🚴 **骑行路线**：专为景区绿道骑行设计。\n\n🚗 **驾车路线**：适合景区间较长距离移动。\n\n📍 **使用GPS精准定位**：点击地图右下角 📍 按钮启用GPS，系统会从你的实时位置开始导航。\n\n💡 点击路线面板的 ✕ 可清除导航。'
     }
 };
+return kb; })();
 
 function findBestMatch(message) {
     const msg = message.toLowerCase();

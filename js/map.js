@@ -1,15 +1,4 @@
-var currentArea = (function() {
-    var m = location.search.match(/area=(\w+)/);
-    return (m && window.areaData && window.areaData[m[1]]) ? m[1] : 'donghu';
-})();
-var areaConfig = (window.areaData || {})[currentArea] || {};
 document.title = (areaConfig.name || '景区') + ' · 智慧导览';
-document.addEventListener('DOMContentLoaded', function() {
-    var el = document.querySelector('.brand-name');
-    if (el && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
-    var robotEl = document.getElementById('robotName');
-    if (robotEl && areaConfig.name) robotEl.textContent = areaConfig.name.substring(0,4) + '小智 AI';
-});
 
 function wgs84ToGcj02(lng, lat) {
     var a = 6378245.0;
@@ -294,7 +283,7 @@ function initMap() {
         fadeAnimation: true,
         zoomAnimation: true
     };
-    if (currentArea === 'donghu') {
+    if (areaConfig.name === '武汉东湖') {
         mapOpts.maxBounds = [maxBoundsSW, maxBoundsNE];
         mapOpts.maxBoundsViscosity = 0.5;
     }
@@ -987,4 +976,8 @@ document.addEventListener('DOMContentLoaded', function() {
         initMap();
         setMapView('2d');
     }
+    var el = document.querySelector('.brand-name');
+    if (el && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
+    var robotEl = document.getElementById('robotName');
+    if (robotEl && areaConfig.name) robotEl.textContent = areaConfig.name.substring(0,4) + '小智 AI';
 });
