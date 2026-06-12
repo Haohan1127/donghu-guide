@@ -1,3 +1,5 @@
+var areaConfig = (typeof areaConfig !== 'undefined' ? areaConfig : { name: '景区', center: [30.556, 114.395], zoom: 13 });
+var eastLakeCenter = (areaConfig && areaConfig.center) || [30.556, 114.395];
 document.title = (areaConfig.name || '景区') + ' · 智慧导览';
 
 function wgs84ToGcj02(lng, lat) {
@@ -56,14 +58,14 @@ function gcjToWgs84(gcjLng, gcjLat) {
 
 const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
-var eastLakeCenter = (areaConfig && areaConfig.center) || [30.556, 114.395];
-
 var mainSpotGcj = {};
-scenicSpots.forEach(function(s) {
-    s.lat = s.wgsLat;
-    s.lng = s.wgsLng;
-    mainSpotGcj[s.id] = { lat: s.wgsLat, lng: s.wgsLng };
-});
+if (typeof scenicSpots !== 'undefined' && scenicSpots) {
+    scenicSpots.forEach(function(s) {
+        s.lat = s.wgsLat;
+        s.lng = s.wgsLng;
+        mainSpotGcj[s.id] = { lat: s.wgsLat, lng: s.wgsLng };
+    });
+}
 
 function runGeocode() {
     var mapInitCalled = false;
