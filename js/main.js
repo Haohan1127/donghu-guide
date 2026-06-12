@@ -180,3 +180,75 @@ function initKeyboardShortcuts() {
         if (e.ctrlKey && e.key === 'b') { e.preventDefault(); document.getElementById('chatPanel').classList.toggle('collapsed'); }
     });
 }
+
+function showAreaGuide(areaId) {
+    var data = window.subSpotsData && window.subSpotsData[areaId];
+    if (!data) return;
+
+    var panel = document.getElementById('chatPanel');
+    panel.classList.remove('collapsed');
+    var messages = document.getElementById('chatMessages');
+    messages.innerHTML = '';
+
+    var html = '<div class="area-guide">';
+    html += '<div class="area-guide-header">';
+    html += '<span class="area-guide-icon">' + data.icon + '</span>';
+    html += '<div><strong class="area-guide-name">' + data.name + '</strong>';
+    html += '<span class="area-guide-badge">内部导览</span></div>';
+    html += '<button class="area-guide-close" onclick="window._closeAreaGuide()">✕</button>';
+    html += '</div>';
+
+    html += '<p class="area-guide-desc">' + data.desc + '</p>';
+    html += '<div class="area-guide-tips">' + data.tips + '</div>';
+
+    html += '<div class="area-guide-spots"><strong>景点分布（' + data.spots.length + '处）</strong>';
+
+    data.spots.forEach(function(sub, i) {
+        var gLat = sub.gcjLat || sub.lat;
+        var gLng = sub.gcjLng || sub.lng;
+
+        html +=
+        '<div class="area-spot-item" onclick="window._navToSub(' + gLat + ',' + gLng + ')" style="cursor:pointer;">' +
+        '<span class="area-spot-num">' + (i + 1) + '</span>' +
+        '<div class="area-spot-info">' +
+        '<strong>' + sub.icon + ' ' + sub.name + '</strong>' +
+        '<p>' + sub.desc.substring(0, 55) + '...</p>' +
+        '<div class="area-spot-tags">' + sub.tags.map(function(t){ return '<span>#'+t+'</span>'; }).join('') + '</div>' +
+        '</div>' +
+        '<span class="area-spot-arrow">→</span>' +
+        '</div>';
+    });
+
+    html += '</div>';
+
+    html += '<div class="area-guide-actions">';
+    html += '<button class="area-btn" onclick="window._planAreaRoute(' + areaId + ')"> 一键游览路线</button>';
+    html += '<button class="area-btn secondary" onclick="window._closeAreaGuide()"> 返回全景地图</button>';
+    html += '</div>';
+
+    html += '</div>';
+    messages.innerHTML = html;
+    messages.scrollTop = 0;
+}
+
+window._closeAreaGuide = function() {
+    if (typeof window.clearSubSpotMarkers === 'function') window.clearSubSpotMarkers();
+    if (window.scenicSpots && window.scenicSpots.length > 0) {
+        window.map.setView([window.scenicSpots[0].lat, window.scenicSpots[0].lng], 13, { animate: true, duration: 1 });
+    }
+    document.getElementById('chatMessages').innerHTML = '';
+};
+
+window._planAreaRoute = function(areaId) {
+    var data = window.subSpotsData && window.subSpotsData[areaId];
+    if (!data || !data.spots || data.spots.length < 2) return;
+
+    var spotIds = [];
+    data.spots.forEach(function(sub) { spotIds.push(sub.id); });
+
+    if (typeof window.planAreaSubRoute === 'function') {
+        window.planAreaSubRoute(areaId);
+    }
+};
+
+window.showAreaGuide = showAreaGuide;

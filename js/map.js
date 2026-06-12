@@ -141,6 +141,174 @@ const recommendedRoutes = [
     { name: '环湖骑行游', desc: '梨园广场出发 → 东湖绿道全程 → 途经五大景区 → 返回梨园', time: '约4-5小时（全程约30km）', transport: '骑行' }
 ];
 
+const subSpotsData = {
+    1: {
+        name: '听涛景区',
+        desc: '东湖最早开发的景区，以纪念屈原为主题，楚文化氛围浓厚。湖岸线曲折蜿蜒，绿树成荫，亭台楼阁错落有致。',
+        tips: '免费开放，建议游玩2-3小时。可乘地铁8号线至梨园站。',
+        icon: '🏛️',
+        spots: [
+            { id: 's1', name: '行吟阁', lng: 114.382, lat: 30.560, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。', tags: ['屈原','古建筑','打卡'] },
+            { id: 's2', name: '屈原纪念馆', lng: 114.381, lat: 30.561, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富，是了解楚文化的绝佳去处。', tags: ['楚辞','文化','展览'] },
+            { id: 's3', name: '鲁迅广场', lng: 114.379, lat: 30.563, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。鲁迅曾多次游览东湖并留下墨宝。', tags: ['鲁迅','休闲','广场'] },
+            { id: 's4', name: '听涛轩', lng: 114.377, lat: 30.564, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵，因此得名。', tags: ['观湖','亭台','休憩'] },
+            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.559, icon: '🏯', desc: '取自"沧浪之水清兮，可以濯吾缨"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
+        ]
+    },
+    2: {
+        name: '磨山景区',
+        desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点，集山水花海于一体。',
+        tips: '门票60元/人，建议游玩3-4小时。春秋两季最美，可乘索道上山。',
+        icon: '⛰️',
+        spots: [
+            { id: 's6', name: '楚天台', lng: 114.409, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景，气势恢宏。', tags: ['观景','地标','楚国'] },
+            { id: 's7', name: '朱碑亭', lng: 114.407, lat: 30.550, icon: '🏯', desc: '为纪念朱德元帅题词而建。"东湖暂让西湖好，今后将比西湖强"即题于此。', tags: ['历史','名人','观景'] },
+            { id: 's8', name: '杜鹃园', lng: 114.406, lat: 30.551, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红，是武汉赏杜鹃的最佳去处。', tags: ['花卉','春季','摄影'] },
+            { id: 's9', name: '楚城', lng: 114.410, lat: 30.550, icon: '🏰', desc: '仿古楚国城楼建筑群，再现两千年前楚国都城风貌。含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
+            { id: 's10', name: '桂花园', lng: 114.405, lat: 30.553, icon: '🌼', desc: '秋季桂花飘香，金桂、银桂、丹桂争相绽放，磨山赏桂是武汉秋季传统。', tags: ['花卉','秋季','园林'] },
+            { id: 's11', name: '磨山索道', lng: 114.412, lat: 30.547, icon: '🚡', desc: '全长约800米观光索道，连接磨山南门至楚天台，空中俯瞰东湖全景的最佳方式。', tags: ['索道','观光','全景'] }
+        ]
+    },
+    3: {
+        name: '落雁景区',
+        desc: '以湿地生态闻名的浪漫景区，是候鸟迁徙的重要栖息地。芦苇荡漾，水鸟翩跹，鹊桥相会，雁洲索桥是必打卡景点。',
+        tips: '门票13元/人，建议游玩2-3小时。黄昏时分最美，适合拍照打卡。',
+        icon: '🦆',
+        spots: [
+            { id: 's12', name: '雁洲索桥', lng: 114.418, lat: 30.580, icon: '🌉', desc: '落雁景区标志性景点，长120米铁索桥横跨湖面。桥上赏湖光山色，情侣们常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
+            { id: 's13', name: '鹊桥', lng: 114.416, lat: 30.579, icon: '💑', desc: '仿牛郎织女鹊桥相会传说而建，七夕时节最受欢迎。桥身造型优美，是情侣必打卡之地。', tags: ['爱情','打卡','传说'] },
+            { id: 's14', name: '观鸟台', lng: 114.417, lat: 30.581, icon: '🔭', desc: '湿地观鸟最佳位置，可观测白鹭、苍鹭、野鸭等数十种水鸟，秋冬季节候鸟众多。', tags: ['观鸟','湿地','生态'] },
+            { id: 's15', name: '湿地栈道', lng: 114.419, lat: 30.578, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态，聆听鸟鸣蛙叫。', tags: ['栈道','生态','漫步'] }
+        ]
+    },
+    4: {
+        name: '吹笛景区',
+        desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。',
+        tips: '免费开放（部分项目收费），建议游玩3-4小时。亲子游首选，有动物互动区。',
+        icon: '🌲',
+        spots: [
+            { id: 's16', name: '猴山', lng: 114.423, lat: 30.540, icon: '🐒', desc: '数十只猕猴自由活动的山林，可近距离观察猴群生活习性，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
+            { id: 's17', name: '太渔桥', lng: 114.426, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布，听松涛阵阵，野趣盎然。', tags: ['古桥','松林','野趣'] },
+            { id: 's18', name: '森林步道', lng: 114.424, lat: 30.539, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，空气清新，是天然氧吧。', tags: ['徒步','森林','健身'] }
+        ]
+    },
+    5: {
+        name: '珞洪景区',
+        desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道年年爆红，凌波门栈桥是东湖日出最美机位。',
+        tips: '免费区域为主，樱花季需预约进校。建议早晨前往凌波门看日出。',
+        icon: '🏫',
+        spots: [
+            { id: 's19', name: '凌波门栈桥', lng: 114.364, lat: 30.542, icon: '🌅', desc: '武大东湖边伸入湖面的栈桥，是东湖日出最美拍摄点，也是武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
+            { id: 's20', name: '樱花大道', lng: 114.366, lat: 30.541, icon: '🌸', desc: '武汉大学最著名的景观道，300米大道两旁樱花树夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
+            { id: 's21', name: '老斋舍', lng: 114.367, lat: 30.540, icon: '🏛️', desc: '武大标志性建筑群，民国风格宿舍楼依山而建。樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
+        ]
+    }
+};
+
+Object.keys(subSpotsData).forEach(function(id) {
+    subSpotsData[id].spots.forEach(function(sub) {
+        var gc = gcj(sub.lng, sub.lat);
+        sub.gcjLat = gc[0];
+        sub.gcjLng = gc[1];
+    });
+});
+window.subSpotsData = subSpotsData;
+
+var currentSubMarkers = [];
+var currentSubAreaId = null;
+
+function showSubSpotMarkers(areaId) {
+    clearSubSpotMarkers();
+    var data = subSpotsData[areaId];
+    if (!data) return;
+    currentSubAreaId = areaId;
+
+    var bounds = [];
+    data.spots.forEach(function(sub) {
+        var gc = gcj(sub.lng, sub.lat);
+        var color = '#ff6b6b';
+        var svgIcon =
+        '<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><filter id="ssd_' + sub.id + '"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="' + color + '" flood-opacity="0.4"/></filter></defs>' +
+        '<path d="M18 0 C10 8 0 18 0 30 C0 38 8 46 18 46 C28 46 36 38 36 30 C36 18 26 8 18 0Z" fill="' + color + '" filter="url(#ssd_' + sub.id + ')" stroke="white" stroke-width="2"/>' +
+        '<circle cx="18" cy="26" r="10" fill="white" opacity="0.95"/>' +
+        '<text x="18" y="30" text-anchor="middle" font-size="12" style="font-family:Segoe UI Emoji,Apple Color Emoji,sans-serif">' + sub.icon + '</text></svg>';
+
+        var icon = L.divIcon({ className: 'custom-marker', html: svgIcon, iconSize: [36, 46], iconAnchor: [18, 46], popupAnchor: [0, -48] });
+        var marker = L.marker([gc[0], gc[1]], { icon: icon }).addTo(map);
+        marker.bindTooltip(sub.name, { direction: 'top', offset: [0, -44], className: 'spot-tooltip', opacity: 0.95 });
+
+        var popupHtml =
+        '<div class="popup-content"><h3>' + sub.icon + ' ' + sub.name + '</h3>' +
+        '<p>' + sub.desc + '</p>' +
+        '<div class="popup-tags">' + sub.tags.map(function(t){ return '<span class="popup-tag">#'+t+'</span>'; }).join('') + '</div>' +
+        '<div class="popup-actions">' +
+        '<button onclick="window._navToSub(' + gc[0] + ',' + gc[1] + ')" class="popup-btn popup-btn-primary"> 步行到此</button>' +
+        '</div></div>';
+        marker.bindPopup(popupHtml, { className: 'spot-popup', maxWidth: 280, closeButton: true });
+        marker.on('click', function() { map.flyTo([gc[0], gc[1]], 17, { duration: 0.8 }); });
+        currentSubMarkers.push(marker);
+        bounds.push([gc[0], gc[1]]);
+    });
+
+    if (bounds.length > 0) {
+        var b = L.latLngBounds(bounds);
+        map.flyToBounds(b.pad(0.2), { duration: 1, maxZoom: 16 });
+    }
+}
+
+function clearSubSpotMarkers() {
+    currentSubMarkers.forEach(function(m) { map.removeLayer(m); });
+    currentSubMarkers = [];
+    currentSubAreaId = null;
+}
+
+window._navToSub = function(lat, lng) {
+    if (typeof navigateToSpot === 'function') navigateToSpot(lat, lng);
+};
+
+window._showAreaDetail = function(areaId) {
+    showSubSpotMarkers(areaId);
+    if (typeof showAreaGuide === 'function') showAreaGuide(areaId);
+};
+
+window.showSubSpotMarkers = showSubSpotMarkers;
+window.clearSubSpotMarkers = clearSubSpotMarkers;
+
+window.planAreaSubRoute = function(areaId) {
+    var data = subSpotsData[areaId];
+    if (!data || !data.spots || data.spots.length < 2) return;
+
+    var gcjWaypoints = [];
+    data.spots.forEach(function(sub) {
+        var gc = gcj(sub.lng, sub.lat);
+        gcjWaypoints.push([gc[1], gc[0]]);
+    });
+
+    currentRouteWaypoints = gcjWaypoints;
+
+    if (AMAP_KEY) {
+        doFetchAmapRouteMulti(gcjWaypoints, 'walking', function(err, route) {
+            if (err) {
+                drawFallbackLine(gcjWaypoints[0][1], gcjWaypoints[0][0], gcjWaypoints[gcjWaypoints.length - 1][1], gcjWaypoints[gcjWaypoints.length - 1][0]);
+                return;
+            }
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    } else {
+        var wgsWaypoints = gcjWaypoints.map(function(wp) { return gcjToWgs84(wp[0], wp[1]); });
+        doFetchOSRMRouteMulti(wgsWaypoints, 'walking', function(err, route) {
+            if (err) {
+                drawFallbackLine(gcjWaypoints[0][1], gcjWaypoints[0][0], gcjWaypoints[gcjWaypoints.length - 1][1], gcjWaypoints[gcjWaypoints.length - 1][0]);
+                return;
+            }
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    }
+};
+
 var map;
 var currentView = '2d';
 var userLocationMarker = null;
@@ -241,7 +409,7 @@ function addScenicMarkers() {
         '<div class="popup-tags">' + spot.tags.map(function(t){ return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
         '<div class="popup-actions">' +
         '<button onclick="window._navTo(' + spot.lat + ',' + spot.lng + ')" class="popup-btn popup-btn-primary"> 导航到此</button>' +
-        '<button onclick="window._askAI(' + spot.wgsLng + ',' + spot.wgsLat + ',\'' + spot.name.replace(/'/g,"\\'") + '\')" class="popup-btn popup-btn-secondary"> 问问小智</button>' +
+        (subSpotsData[spot.id] ? '<button onclick="window._showAreaDetail(' + spot.id + ')" class="popup-btn popup-btn-secondary">📍 景区导览</button>' : '') +
         '</div></div>';
 
         marker.bindPopup(popupHtml, { className: 'spot-popup', maxWidth: 320, closeButton: true });

@@ -560,6 +560,196 @@ body {
     transform: scale(0.97);
 }
 
+/* 景区内部导览面板 */
+.area-guide {
+    padding: 0.2rem 0;
+}
+
+.area-guide-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    position: relative;
+}
+
+.area-guide-icon {
+    font-size: 1.8rem;
+}
+
+.area-guide-name {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.area-guide-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    background: rgba(255, 107, 107, 0.15);
+    border-radius: 8px;
+    font-size: 0.65rem;
+    color: #ff6b6b;
+    margin-top: 0.2rem;
+}
+
+.area-guide-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.area-guide-close:hover {
+    background: rgba(255, 80, 80, 0.2);
+    color: #ff6b6b;
+}
+
+.area-guide-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+}
+
+.area-guide-tips {
+    padding: 0.5rem 0.7rem;
+    background: rgba(79, 172, 254, 0.06);
+    border-radius: 8px;
+    font-size: 0.72rem;
+    color: rgba(200, 210, 220, 0.6);
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+    border-left: 2px solid var(--accent);
+}
+
+.area-guide-spots {
+    margin-bottom: 0.8rem;
+}
+
+.area-guide-spots > strong {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.area-spot-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0.5rem;
+    background: rgba(79, 172, 254, 0.03);
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+    border: 1px solid rgba(79, 172, 254, 0.06);
+    transition: all 0.3s;
+}
+
+.area-spot-item:hover {
+    background: rgba(79, 172, 254, 0.08);
+    border-color: rgba(79, 172, 254, 0.2);
+}
+
+.area-spot-num {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+}
+
+.area-spot-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.area-spot-info strong {
+    font-size: 0.8rem;
+    color: var(--text-primary);
+}
+
+.area-spot-info p {
+    font-size: 0.7rem;
+    color: rgba(200, 210, 220, 0.5);
+    margin-top: 0.2rem;
+}
+
+.area-spot-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    margin-top: 0.3rem;
+}
+
+.area-spot-tags span {
+    font-size: 0.62rem;
+    color: var(--accent);
+    background: rgba(79, 172, 254, 0.1);
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+}
+
+.area-spot-arrow {
+    flex-shrink: 0;
+    color: rgba(200, 210, 220, 0.3);
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+.area-guide-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.area-btn {
+    flex: 1;
+    padding: 0.5rem;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.area-btn:hover {
+    box-shadow: 0 3px 15px rgba(255, 107, 107, 0.4);
+    transform: translateY(-1px);
+}
+
+.area-btn.secondary {
+    background: rgba(79, 172, 254, 0.12);
+    border: 1px solid rgba(79, 172, 254, 0.2);
+    color: var(--accent);
+}
+
+.area-btn.secondary:hover {
+    background: rgba(79, 172, 254, 0.2);
+}
+
 /* GPS 定位按钮 */
 .locate-control {
     margin-bottom: 10px;
