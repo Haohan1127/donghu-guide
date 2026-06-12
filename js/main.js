@@ -72,23 +72,94 @@ function showRouteList() {
     var messages = document.getElementById('chatMessages');
     messages.innerHTML = '';
 
+    var spots = window.scenicSpots || [];
+    var spotOptions = spots.map(function(s) { return '<option value="' + s.id + '">' + s.icon + ' ' + s.name + '</option>'; }).join('');
+
     var icons = ['🌟','👨‍👩‍👧‍👦','📚','💑','🚴'];
     var colors = ['#4facfe','#ff6b9d','#ffa502','#ff6b6b','#7bed9f'];
 
-    var html = '<div class="msg bot-msg"><div class="msg-avatar">🛤️</div><div class="msg-bubble"><strong>推荐游览路线</strong>';
+    var html = '<div class="msg bot-msg"><div class="msg-avatar">🛤️</div><div class="msg-bubble" style="max-width:95%;">';
+
+    html += '<strong style="font-size:0.95rem;"> 路线规划器</strong>';
+    html += '<p style="font-size:0.75rem;color:rgba(200,210,220,0.5);margin-top:0.2rem;">选择起终点和途经景点，获取真实路径导航</p>';
+
+    html += '<div class="route-planner">';
+
+    html += '<div class="rp-row"><label class="rp-label">起点</label>';
+    html += '<select class="rp-select" id="rpStart">' + spotOptions + '</select></div>';
+
+    html += '<div class="rp-row"><label class="rp-label">终点</label>';
+    html += '<select class="rp-select" id="rpEnd">' + spotOptions + '</select></div>';
+
+    html += '<div id="rpWaypoints"></div>';
+
+    html += '<button class="rp-add-waypoint" id="rpAddWaypoint" style="margin-top:0.5rem;">+ 添加途经景点</button>';
+
+    html += '<div class="rp-mode-row" style="margin-top:0.8rem;">';
+    html += '<label class="rp-label">方式</label>';
+    html += '<div class="rp-mode-btns">';
+    html += '<button class="rp-mode-btn active" data-mode="walking">🚶 步行</button>';
+    html += '<button class="rp-mode-btn" data-mode="cycling">🚴 骑行</button>';
+    html += '<button class="rp-mode-btn" data-mode="driving">🚗 驾车</button>';
+    html += '</div></div>';
+
+    html += '<button class="rp-plan-btn" id="rpPlanBtn"> 开始规划路线</button>';
+    html += '</div>';
+
+    html += '<div style="margin-top:1.2rem;"><strong style="font-size:0.9rem;">预设推荐路线</strong></div>';
 
     window.recommendedRoutes.forEach(function(route, i) {
         html +=
-        '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(79,172,254,0.04);border-radius:12px;border-left:3px solid ' + colors[i] + ';">' +
+        '<div style="margin-top:0.6rem;padding:0.7rem;background:rgba(79,172,254,0.04);border-radius:12px;border-left:3px solid ' + colors[i] + ';">' +
         '<strong style="color:' + colors[i] + ';">' + icons[i] + ' ' + route.name + '</strong>' +
-        '<p style="font-size:0.78rem;color:rgba(200,210,220,0.6);margin-top:0.3rem;">' + route.desc + '</p>' +
-        '<div style="display:flex;gap:1rem;margin-top:0.4rem;font-size:0.7rem;color:rgba(200,210,220,0.4);">' +
+        '<p style="font-size:0.75rem;color:rgba(200,210,220,0.6);margin-top:0.2rem;">' + route.desc + '</p>' +
+        '<div style="display:flex;gap:1rem;margin-top:0.3rem;font-size:0.68rem;color:rgba(200,210,220,0.4);">' +
         '<span>' + route.time + '</span><span>' + route.transport + '</span></div></div>';
     });
 
     html += '</div></div>';
     messages.innerHTML = html;
     messages.scrollTop = messages.scrollHeight;
+
+    document.getElementById('rpAddWaypoint').addEventListener('click', function() {
+        var container = document.getElementById('rpWaypoints');
+        var idx = container.children.length;
+        var row = document.createElement('div');
+        row.className = 'rp-row';
+        row.innerHTML =
+        '<label class="rp-label">途经' + (idx+1) + '</label>' +
+        '<select class="rp-select rp-waypoint">' + spotOptions + '</select>' +
+        '<button class="rp-remove-wp" onclick="this.parentElement.remove()">✕</button>';
+        container.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    document.querySelectorAll('.rp-mode-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.rp-mode-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+        });
+    });
+
+    document.getElementById('rpPlanBtn').addEventListener('click', function() {
+        var startId = parseInt(document.getElementById('rpStart').value);
+        var endId = parseInt(document.getElementById('rpEnd').value);
+        if (!startId || !endId) { alert('请选择起点和终点'); return; }
+        if (startId === endId) { alert('起点和终点不能相同'); return; }
+
+        var waypointIds = [];
+        document.querySelectorAll('.rp-waypoint').forEach(function(sel) {
+            var v = parseInt(sel.value);
+            if (v && v !== startId && v !== endId) waypointIds.push(v);
+        });
+
+        var modeBtn = document.querySelector('.rp-mode-btn.active');
+        var mode = modeBtn ? modeBtn.getAttribute('data-mode') : 'walking';
+
+        if (typeof window.planRoute === 'function') {
+            window.planRoute(startId, endId, waypointIds, mode);
+        }
+    });
 }
 
 function initChatToggle() {

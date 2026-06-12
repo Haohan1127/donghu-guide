@@ -315,6 +315,17 @@ body {
     gap: 1.2rem;
 }
 
+.route-mode-switch {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.route-mode-switch .rp-mode-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+}
+
 .route-stat {
     font-size: 0.9rem;
     font-weight: 600;
@@ -376,11 +387,163 @@ body {
     line-height: 1.5;
 }
 
+.route-leg-title {
+    padding: 0.3rem 0.5rem;
+    background: rgba(79, 172, 254, 0.1);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0.4rem 0 0.2rem;
+}
+
 .route-error {
     padding: 0.8rem;
     color: #ffa502;
     font-size: 0.85rem;
     text-align: center;
+}
+
+/* 路线规划器 */
+.route-planner {
+    margin-top: 0.8rem;
+    padding: 0.8rem;
+    background: rgba(79, 172, 254, 0.04);
+    border-radius: 12px;
+    border: 1px solid rgba(79, 172, 254, 0.1);
+}
+
+.rp-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.rp-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-width: 36px;
+    flex-shrink: 0;
+}
+
+.rp-select {
+    flex: 1;
+    padding: 0.4rem 0.5rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+}
+
+.rp-select:focus {
+    border-color: var(--accent);
+}
+
+.rp-select option {
+    background: #1a2d3d;
+    color: var(--text-primary);
+}
+
+.rp-remove-wp {
+    width: 22px;
+    height: 22px;
+    background: rgba(255, 80, 80, 0.1);
+    border: 1px solid rgba(255, 80, 80, 0.25);
+    color: #ff6b6b;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.rp-remove-wp:hover {
+    background: rgba(255, 80, 80, 0.2);
+}
+
+.rp-add-waypoint {
+    display: block;
+    width: 100%;
+    padding: 0.35rem;
+    background: transparent;
+    border: 1px dashed rgba(79, 172, 254, 0.25);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-family: inherit;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.rp-add-waypoint:hover {
+    background: rgba(79, 172, 254, 0.08);
+    border-color: rgba(79, 172, 254, 0.4);
+}
+
+.rp-mode-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rp-mode-btns {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.rp-mode-btn {
+    padding: 0.3rem 0.7rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-family: inherit;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.rp-mode-btn:hover {
+    background: rgba(79, 172, 254, 0.1);
+    color: var(--text-primary);
+}
+
+.rp-mode-btn.active {
+    background: rgba(79, 172, 254, 0.2);
+    border-color: rgba(79, 172, 254, 0.4);
+    color: var(--accent);
+}
+
+.rp-plan-btn {
+    display: block;
+    width: 100%;
+    margin-top: 0.8rem;
+    padding: 0.55rem;
+    background: linear-gradient(135deg, #4facfe, #00c6ff);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.rp-plan-btn:hover {
+    box-shadow: 0 4px 20px rgba(79, 172, 254, 0.4);
+    transform: translateY(-1px);
+}
+
+.rp-plan-btn:active {
+    transform: scale(0.97);
 }
 
 /* GPS 定位按钮 */

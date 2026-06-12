@@ -33,6 +33,25 @@ function gcj(wgsLng, wgsLat) {
     return [r[1], r[0]];
 }
 
+function gcjToWgs84(gcjLng, gcjLat) {
+    var a = 6378245.0;
+    var ee = 0.00669342162296594323;
+    var wgsLng = gcjLng, wgsLat = gcjLat;
+    for (var i = 0; i < 3; i++) {
+        var dLat = transformLat(wgsLng - 105.0, wgsLat - 35.0);
+        var dLng = transformLng(wgsLng - 105.0, wgsLat - 35.0);
+        var radLat = wgsLat / 180.0 * Math.PI;
+        var magic = Math.sin(radLat);
+        magic = 1 - ee * magic * magic;
+        var sqrtMagic = Math.sqrt(magic);
+        dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+        dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+        wgsLng = gcjLng - dLng;
+        wgsLat = gcjLat - dLat;
+    }
+    return [wgsLng, wgsLat];
+}
+
 const eastLakeCenter = gcj(114.395, 30.556);
 
 const scenicSpots = [
@@ -102,6 +121,9 @@ var locationWatchId = null;
 var navLine = null;
 var navEndMarker = null;
 var currentDestination = null;
+var currentRouteLayers = [];
+var currentTransportMode = 'walking';
+var currentRouteData = null;
 
 function initMap() {
     map = L.map('eastLakeMap', {
@@ -299,42 +321,177 @@ function navigateToSpot(lat, lng) {
         });
     }, 1600);
 
-    drawNavLine(lat, lng);
-}
-
-function drawNavLine(destLat, destLng) {
-    clearNavLine();
-
     var startLat, startLng;
     if (userLocation) { startLat = userLocation[0]; startLng = userLocation[1]; }
     else { var c = map.getCenter(); startLat = c.lat; startLng = c.lng; }
 
-    navLine = L.polyline([[startLat,startLng],[destLat,destLng]], {
-        color: '#4facfe', weight: 4, opacity: 0.7, dashArray: '10 6', lineCap: 'round'
+    var startWgs = gcjToWgs84(startLng, startLat);
+    var endWgs = gcjToWgs84(lng, lat);
+
+    currentRouteWaypoints = [startWgs, endWgs];
+
+    fetchOSRMRoute(startWgs[0], startWgs[1], endWgs[0], endWgs[1], currentTransportMode, function(err, route) {
+        if (err) {
+            drawFallbackLine(startLat, startLng, lat, lng);
+            return;
+        }
+        displayRouteOnMap(route);
+        showRouteInstructions(route);
+    });
+}
+
+function fetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
+    var coords = startLng + ',' + startLat + ';' + endLng + ',' + endLat;
+    var url = 'https://router.project-osrm.org/route/v1/' + mode + '/' + coords +
+        '?overview=full&geometries=geojson&steps=true&alternatives=false';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onload = function() {
+        if (xhr.status !== 200) { callback('HTTP ' + xhr.status); return; }
+        try {
+            var data = JSON.parse(xhr.responseText);
+            if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                callback(null, data.routes[0]);
+            } else {
+                callback('无可行路线');
+            }
+        } catch(e) { callback('解析失败'); }
+    };
+    xhr.onerror = function() { callback('网络错误'); };
+    xhr.ontimeout = function() { callback('请求超时'); };
+    xhr.send();
+}
+
+function fetchOSRMRouteWithWaypoints(waypointWgsList, mode, callback) {
+    var coords = waypointWgsList.map(function(wp) { return wp[0] + ',' + wp[1]; }).join(';');
+    var url = 'https://router.project-osrm.org/route/v1/' + mode + '/' + coords +
+        '?overview=full&geometries=geojson&steps=true&alternatives=false';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onload = function() {
+        if (xhr.status !== 200) { callback('HTTP ' + xhr.status); return; }
+        try {
+            var data = JSON.parse(xhr.responseText);
+            if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                callback(null, data.routes[0]);
+            } else {
+                callback('无可行路线');
+            }
+        } catch(e) { callback('解析失败'); }
+    };
+    xhr.onerror = function() { callback('网络错误'); };
+    xhr.ontimeout = function() { callback('请求超时'); };
+    xhr.send();
+}
+
+function displayRouteOnMap(route) {
+    clearRouteLayers();
+
+    currentRouteData = route;
+
+    var coords = route.geometry.coordinates.map(function(c) {
+        var gc = gcj(c[0], c[1]);
+        return [gc[0], gc[1]];
+    });
+
+    navLine = L.polyline(coords, {
+        color: '#4facfe', weight: 5, opacity: 0.8, lineCap: 'round', lineJoin: 'round'
     }).addTo(map);
+    currentRouteLayers.push(navLine);
+
+    var lastCoord = coords[coords.length - 1];
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
+    navEndMarker = L.marker(lastCoord, { icon: endIcon }).addTo(map);
+    currentRouteLayers.push(navEndMarker);
+
+    map.fitBounds(navLine.getBounds().pad(0.15), { animate: true, duration: 1 });
+
+    var clearBtn = document.getElementById('navClearBtn');
+    if (clearBtn) clearBtn.style.display = 'flex';
+}
+
+var currentRouteWaypoints = [];
+
+function showRouteInstructions(route) {
+    var distKm = (route.distance / 1000).toFixed(1);
+    var durationMin = Math.round(route.duration / 60);
+    var durationStr = durationMin < 60 ? durationMin + '分钟' : Math.floor(durationMin/60) + '小时' + (durationMin%60) + '分钟';
+
+    var modeLabels = { walking: '步行', cycling: '骑行', driving: '驾车' };
+    var modeLabel = modeLabels[currentTransportMode] || currentTransportMode;
+
+    var panel = document.getElementById('routeInfoPanel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'routeInfoPanel';
+        panel.className = 'route-info-panel';
+        document.getElementById('mapPanel').appendChild(panel);
+    }
+
+    var stepsHtml = '';
+    route.legs.forEach(function(leg, li) {
+        if (route.legs.length > 1) {
+            stepsHtml += '<div class="route-leg-title">第' + (li+1) + '段</div>';
+        }
+        leg.steps.forEach(function(step) {
+            var instr = step.maneuver.instruction || '';
+            instr = instr.replace(/<[^>]+>/g, '');
+            if (instr.length > 60) instr = instr.substring(0, 57) + '...';
+            var stepDist = step.distance >= 1000 ? (step.distance/1000).toFixed(1)+'km' : Math.round(step.distance)+'m';
+            var icons = {
+                'turn-left': '↰', 'turn-right': '↱', 'turn-sharp-left': '⬏', 'turn-sharp-right': '⬐',
+                'turn-slight-left': '↖', 'turn-slight-right': '↗', 'straight': '↑', 'uturn': '↩',
+                'arrive': '🏁', 'depart': '▶', 'roundabout': '🔄', 'fork': '⑂',
+                'continue': '→', 'new name': '→', 'merge': '⇶'
+            };
+            var icon = icons[step.maneuver.type] || '●';
+            stepsHtml +=
+            '<div class="route-step">' +
+            '<span class="step-icon">' + icon + '</span>' +
+            '<span class="step-text">' + instr + '</span>' +
+            '<span class="step-meta">' + stepDist + '</span>' +
+            '</div>';
+        });
+    });
+
+    var modeBtnsHtml = '';
+    ['walking','cycling','driving'].forEach(function(m) {
+        var active = currentTransportMode === m ? ' active' : '';
+        modeBtnsHtml += '<button class="rp-mode-btn' + active + '" data-mode="' + m + '" onclick="window._switchTransportMode(\'' + m + '\')">' + (m === 'walking' ? '🚶' : m === 'cycling' ? '🚴' : '🚗') + '</button>';
+    });
+
+    panel.innerHTML =
+    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
+    '<div class="route-summary">' +
+    '<span class="route-mode-badge">' + modeLabel + '导航</span>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km</span><span class="route-stat">约' + durationStr + '</span></div>' +
+    '</div>' +
+    '<div class="route-mode-switch">' + modeBtnsHtml + '</div>' +
+    '<div class="route-steps">' + stepsHtml + '</div>';
+
+    panel.style.display = 'block';
+    panel.classList.add('visible');
+}
+
+function drawFallbackLine(startLat, startLng, endLat, endLng) {
+    clearRouteLayers();
+
+    navLine = L.polyline([[startLat, startLng], [endLat, endLng]], {
+        color: '#ffa502', weight: 4, opacity: 0.6, dashArray: '10 6', lineCap: 'round'
+    }).addTo(map);
+    currentRouteLayers.push(navLine);
 
     var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
-    navEndMarker = L.marker([destLat, destLng], { icon: endIcon }).addTo(map);
+    navEndMarker = L.marker([endLat, endLng], { icon: endIcon }).addTo(map);
+    currentRouteLayers.push(navEndMarker);
 
-    var dist = haversineDistance(startLat, startLng, destLat, destLng);
-    showNavInfo(dist);
-}
-
-function haversineDistance(lat1, lng1, lat2, lng2) {
-    var R = 6371;
-    var dLat = (lat2 - lat1) * Math.PI / 180;
-    var dLng = (lng2 - lng1) * Math.PI / 180;
-    var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
-    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    return (R * c * 1000);
-}
-
-function showNavInfo(distM) {
+    var distM = haversineDistance(startLat, startLng, endLat, endLng);
     var distKm = (distM / 1000).toFixed(1);
     var walkMin = Math.round(distM / 83);
-    var bikeMin = Math.round(distM / 250);
-    var walkStr = walkMin < 1 ? '<1分钟' : walkMin >= 60 ? Math.floor(walkMin/60) + '小时' + (walkMin%60) + '分钟' : walkMin + '分钟';
-    var bikeStr = bikeMin < 1 ? '<1分钟' : bikeMin >= 60 ? Math.floor(bikeMin/60) + '小时' + (bikeMin%60) + '分钟' : bikeMin + '分钟';
 
     var panel = document.getElementById('routeInfoPanel');
     if (!panel) {
@@ -347,10 +504,10 @@ function showNavInfo(distM) {
     panel.innerHTML =
     '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
     '<div class="route-summary">' +
-    '<span class="route-mode-badge"> 景区导航</span>' +
-    '<div class="route-stats"><span class="route-stat"> ' + distKm + ' km</span><span class="route-stat"> 步行约' + walkStr + '</span><span class="route-stat"> 骑行约' + bikeStr + '</span></div>' +
+    '<span class="route-mode-badge">⚠ 直线参考</span>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行约' + walkMin + '分钟</span></div>' +
     '</div>' +
-    '<div class="route-tips">  虚线为直线方向参考。景区内请沿绿道和步道行走，点击地图上的景点标记可实时导航。点击 ✕ 或右侧清除按钮取消导航。</div>';
+    '<div class="route-error">OSRM 路由服务暂不可用，显示为直线参考。请检查网络后重试。</div>';
 
     panel.style.display = 'block';
     panel.classList.add('visible');
@@ -359,10 +516,27 @@ function showNavInfo(distM) {
     if (clearBtn) clearBtn.style.display = 'flex';
 }
 
+function haversineDistance(lat1, lng1, lat2, lng2) {
+    var R = 6371;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return (R * c * 1000);
+}
+
+function clearRouteLayers() {
+    currentRouteLayers.forEach(function(layer) { map.removeLayer(layer); });
+    currentRouteLayers = [];
+    if (navLine) navLine = null;
+    if (navEndMarker) navEndMarker = null;
+    currentRouteData = null;
+}
+
 function clearNavLine() {
-    if (navLine) { map.removeLayer(navLine); navLine = null; }
-    if (navEndMarker) { map.removeLayer(navEndMarker); navEndMarker = null; }
+    clearRouteLayers();
     currentDestination = null;
+    currentRouteWaypoints = [];
     var panel = document.getElementById('routeInfoPanel');
     if (panel) { panel.classList.remove('visible'); panel.style.display = 'none'; }
     var clearBtn = document.getElementById('navClearBtn');
@@ -370,6 +544,67 @@ function clearNavLine() {
 }
 
 window._clearNav = clearNavLine;
+
+function planRoute(startSpotId, endSpotId, waypointSpotIds, transportMode) {
+    if (currentTransportMode !== transportMode) {
+        currentTransportMode = transportMode;
+    }
+
+    var wgsWaypoints = [];
+    var spotIds = [startSpotId].concat(waypointSpotIds || []).concat([endSpotId]);
+
+    spotIds.forEach(function(id) {
+        var spot = scenicSpots.find(function(s) { return s.id === id; });
+        if (spot) {
+            wgsWaypoints.push([spot.wgsLng, spot.wgsLat]);
+        }
+    });
+
+    if (wgsWaypoints.length < 2) return;
+
+    currentRouteWaypoints = wgsWaypoints;
+
+    var firstSpot = scenicSpots.find(function(s) { return s.id === startSpotId; });
+    if (firstSpot) {
+        map.flyTo([firstSpot.lat, firstSpot.lng], 14, { duration: 1 });
+    }
+
+    fetchOSRMRouteWithWaypoints(wgsWaypoints, currentTransportMode, function(err, route) {
+        if (err) {
+            clearRouteLayers();
+            var gcStart = gcj(firstSpot.wgsLng, firstSpot.wgsLat);
+            var lastSpot = scenicSpots.find(function(s) { return s.id === endSpotId; });
+            var gcEnd = gcj(lastSpot.wgsLng, lastSpot.wgsLat);
+            drawFallbackLine(gcStart[0], gcStart[1], gcEnd[0], gcEnd[1]);
+            return;
+        }
+        displayRouteOnMap(route);
+        showRouteInstructions(route);
+    });
+}
+
+function setTransportMode(mode) {
+    currentTransportMode = mode;
+}
+
+window._switchTransportMode = function(mode) {
+    if (!currentRouteWaypoints || currentRouteWaypoints.length < 2) return;
+    currentTransportMode = mode;
+    fetchOSRMRouteWithWaypoints(currentRouteWaypoints, mode, function(err, route) {
+        if (err) return;
+        clearRouteLayers();
+        displayRouteOnMap(route);
+        showRouteInstructions(route);
+    });
+};
+
+window.navigateToSpot = navigateToSpot;
+window.scenicSpots = scenicSpots;
+window.recommendedRoutes = recommendedRoutes;
+window.setMapView = setMapView;
+window.clearNavLine = clearNavLine;
+window.planRoute = planRoute;
+window.setTransportMode = setTransportMode;
 
 function setMapView(mode) {
     var mapPanel = document.getElementById('mapPanel');
@@ -396,9 +631,3 @@ document.addEventListener('DOMContentLoaded', function() {
     initMap();
     setMapView('2d');
 });
-
-window.navigateToSpot = navigateToSpot;
-window.scenicSpots = scenicSpots;
-window.recommendedRoutes = recommendedRoutes;
-window.setMapView = setMapView;
-window.clearNavLine = clearNavLine;
