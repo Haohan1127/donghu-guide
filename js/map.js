@@ -56,10 +56,7 @@ function gcjToWgs84(gcjLng, gcjLat) {
 
 const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
-var eastLakeCenter = areaConfig.center ? gcj(areaConfig.center[1], areaConfig.center[0]) : [30.556, 114.395];
-var scenicSpots = areaConfig.scenicSpots || [];
-var recommendedRoutes = areaConfig.recommendedRoutes || [];
-var subSpotsData = areaConfig.subSpotsData || {};
+var eastLakeCenter = (areaConfig && areaConfig.center) || [30.556, 114.395];
 
 var mainSpotGcj = {};
 scenicSpots.forEach(function(s) {
