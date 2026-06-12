@@ -131,6 +131,7 @@ function amapPhotoUrl(wgsLng, wgsLat) {
 window.subSpotsData = subSpotsData;
 
 function fixSubSpotCoords() {
+    if (!subSpotsData || Object.keys(subSpotsData).length === 0) return;
     var areaOffsets = {
         1: { baseId: 1, spots: { s1:[0.000,-0.002], s2:[-0.001,-0.001], s3:[0.001,0.001], s4:[-0.002,0.002], s5:[-0.001,-0.003] } },
         2: { baseId: 2, spots: { s6:[0.001,0.001], s7:[-0.001,0.000], s8:[-0.002,0.001], s9:[0.002,0.000], s10:[0.000,0.002], s11:[0.003,-0.001] } },
