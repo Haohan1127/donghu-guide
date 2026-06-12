@@ -52,6 +52,8 @@ function gcjToWgs84(gcjLng, gcjLat) {
     return [wgsLng, wgsLat];
 }
 
+const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
+
 const eastLakeCenter = gcj(114.395, 30.556);
 
 const scenicSpots = [
@@ -159,8 +161,6 @@ const lakeCoords = lakeWgsCoords.map(function(p) { return gcj(p[1], p[0]); });
 
 const maxBoundsSW = gcj(114.32, 30.49);
 const maxBoundsNE = gcj(114.46, 30.63);
-
-const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
 const AMAP_URLS = {
     walking: 'https://restapi.amap.com/v3/direction/walking',
