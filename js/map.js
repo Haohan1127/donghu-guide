@@ -110,6 +110,10 @@ scenicSpots.forEach(function(s) {
 });
 
 if (AMAP_KEY) {
+    var mapInitCalled = false;
+    var geoTimeout = setTimeout(function() {
+        if (!mapInitCalled) { mapInitCalled = true; fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); console.log('[geocode] timeout, init with fallback coords'); }
+    }, 10000);
     var pendingGeocode = scenicSpots.length;
     scenicSpots.forEach(function(s) {
         var url = 'https://restapi.amap.com/v3/geocode/geo?address=' + encodeURIComponent(s.name) + '&city=武汉&key=' + AMAP_KEY;
@@ -127,18 +131,20 @@ if (AMAP_KEY) {
                         mainSpotGcj[s.id] = { lat: s.lat, lng: s.lng };
                         console.log('[geocode] ' + s.name + ' -> ' + s.lat.toFixed(5) + ',' + s.lng.toFixed(5));
                     }
-                } catch(e) {}
+                } catch(e) { console.log('[geocode] parse error for', s.name, e); }
             }
             pendingGeocode--;
-            if (pendingGeocode === 0) {
+            if (pendingGeocode === 0 && !mapInitCalled) {
+                mapInitCalled = true;
+                clearTimeout(geoTimeout);
                 fixSubSpotCoords();
                 console.log('[subSpots] geocoded, 磨山spots:', JSON.stringify(subSpotsData[2].spots.map(function(s){return s.name+':['+s.lat.toFixed(4)+','+s.lng.toFixed(4)+']';})));
                 if (typeof initMap === 'function') initMap();
                 setMapView('2d');
             }
         };
-        xhr.onerror = function() { pendingGeocode--; if (pendingGeocode === 0) { fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
-        xhr.ontimeout = function() { pendingGeocode--; if (pendingGeocode === 0) { fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
+        xhr.onerror = function() { console.log('[geocode] error for', s.name); pendingGeocode--; if (pendingGeocode === 0 && !mapInitCalled) { mapInitCalled = true; clearTimeout(geoTimeout); fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
+        xhr.ontimeout = function() { console.log('[geocode] timeout for', s.name); pendingGeocode--; if (pendingGeocode === 0 && !mapInitCalled) { mapInitCalled = true; clearTimeout(geoTimeout); fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); } };
         xhr.send();
     });
 }
