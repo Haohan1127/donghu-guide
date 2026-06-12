@@ -141,7 +141,6 @@ var recommendedRoutes = areaConfig.recommendedRoutes || [];
 
 var subSpotsData = areaConfig.subSpotsData || {};
 window.subSpotsData = subSpotsData;
-    1: {
 
 function fixSubSpotCoords() {
     if (!subSpotsData || Object.keys(subSpotsData).length === 0) return;
