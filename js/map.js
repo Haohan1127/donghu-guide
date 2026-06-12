@@ -40,9 +40,11 @@ function addMarkers() {
         var icon = L.divIcon({ className:'custom-marker', html:svg, iconSize:[size,size+12], iconAnchor:[size/2,size+12], popupAnchor:[0,-(size+14)] });
         var m = L.marker([s.lat, s.lng], { icon:icon }).addTo(map);
         m.bindTooltip(s.name, { direction:'top', offset:[0, -(s.type==='main'?52:44)], className:'spot-tooltip', opacity:0.9 });
+        var hasSub = CFG.subSpots && CFG.subSpots[s.id];
         var popup = '<div class="popup-content"><h3>'+s.icon+' '+s.name+'</h3><p>'+s.desc+'</p>'+
         '<div class="popup-tags">'+s.tags.map(function(t){return '<span class="popup-tag">#'+t+'</span>';}).join('')+'</div>'+
         '<div class="popup-actions"><button onclick="navTo('+s.lat+','+s.lng+')" class="popup-btn popup-btn-primary"> 导航到此</button>'+
+        (hasSub ? '<button onclick="showAreaGuide('+s.id+')" class="popup-btn popup-btn-secondary">📍 景区导览</button>' : '')+
         '<button onclick="askAbout(\''+s.name.replace(/'/g,"\\'")+'\')" class="popup-btn popup-btn-secondary"> 问问小智</button></div></div>';
         m.bindPopup(popup, { className:'spot-popup', maxWidth:320, closeButton:true });
         m.on('click', function(){ map.flyTo([s.lat, s.lng], 16, { duration:1.2 }); });
@@ -205,17 +207,95 @@ function askAbout(name) {
 }
 
 function setMapView(mode) {
-    var mp=document.getElementById('mapPanel'), me=document.getElementById('eastLakeMap');
-    me.style.transition='all 0.6s cubic-bezier(0.25,0.46,0.45,0.94)';
-    mp.classList.remove('perspective-3d');
-    if (mode==='3d') { mp.classList.add('perspective-3d'); }
-    else { me.style.transform='none'; me.style.borderRadius='0'; me.style.boxShadow='none'; }
+    var mp = document.getElementById('mapPanel');
+    var me = document.getElementById('eastLakeMap');
+    me.style.transition = 'all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    if (mode === '3d') {
+        mp.classList.add('perspective-3d');
+    } else {
+        mp.classList.remove('perspective-3d');
+        me.style.transform = '';
+        me.style.borderRadius = '';
+        me.style.boxShadow = '';
+        me.style.filter = '';
+    }
+    setTimeout(function() { if (map) map.invalidateSize(); }, 900);
 }
 
 window.navTo = navTo;
 window.askAbout = askAbout;
 window.clearNavLine = clearNavLine;
 window.setMapView = setMapView;
+
+var subMarkers = [];
+function showSubSpots(spotId) {
+    clearSubSpots();
+    var subs = CFG.subSpots && CFG.subSpots[spotId];
+    if (!subs) return;
+    subs.forEach(function(sub) {
+        var svg = '<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">'+
+        '<defs><filter id="ss_'+sub.name+'"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#ff6b6b" flood-opacity="0.4"/></filter></defs>'+
+        '<path d="M18 0 C10 8 0 18 0 30 C0 38 8 46 18 46 C28 46 36 38 36 30 C36 18 26 8 18 0Z" fill="#ff6b6b" filter="url(#ss_'+sub.name+')" stroke="white" stroke-width="2"/>'+
+        '<circle cx="18" cy="26" r="10" fill="white" opacity="0.95"/>'+
+        '<text x="18" y="30" text-anchor="middle" font-size="12" style="font-family:Segoe UI Emoji,sans-serif">'+sub.icon+'</text></svg>';
+        var icon = L.divIcon({ className:'custom-marker', html:svg, iconSize:[36,46], iconAnchor:[18,46], popupAnchor:[0,-48] });
+        var m = L.marker([sub.lat, sub.lng], { icon:icon }).addTo(map);
+        m.bindTooltip(sub.name, { direction:'top', offset:[0,-44], className:'spot-tooltip', opacity:0.95 });
+        m.bindPopup('<div class="popup-content"><h3>'+sub.icon+' '+sub.name+'</h3><p>'+sub.desc+'</p>'+
+        '<div class="popup-actions"><button onclick="navTo('+sub.lat+','+sub.lng+')" class="popup-btn popup-btn-primary"> 步行到此</button></div></div>', { className:'spot-popup', maxWidth:280 });
+        subMarkers.push(m);
+    });
+    if (subs.length>0) {
+        var bounds = subs.map(function(s){ return [s.lat, s.lng]; });
+        map.flyToBounds(L.latLngBounds(bounds).pad(0.2), { duration:1, maxZoom:16 });
+    }
+}
+function clearSubSpots() {
+    subMarkers.forEach(function(m){ map.removeLayer(m); });
+    subMarkers = [];
+}
+window.showSubSpots = showSubSpots;
+window.clearSubSpots = clearSubSpots;
+
+function showAreaGuide(spotId) {
+    var subs = CFG.subSpots && CFG.subSpots[spotId];
+    if (!subs) return;
+    showSubSpots(spotId);
+    var panel = document.getElementById('chatPanel');
+    panel.classList.remove('collapsed');
+    var msgs = document.getElementById('chatMessages');
+    var spot = SCENIC_SPOTS.find(function(s){ return s.id===spotId; });
+    var html = '<div class="area-guide"><div class="area-guide-header"><span class="area-guide-icon">'+spot.icon+'</span>'+
+    '<div><strong class="area-guide-name">'+spot.name+'</strong><span class="area-guide-badge">内部导览</span></div>'+
+    '<button class="area-guide-close" onclick="closeAreaGuide()">✕</button></div>'+
+    '<p class="area-guide-desc">'+spot.desc+'</p>'+
+    '<div class="area-guide-spots"><strong>景点分布（'+subs.length+'处）</strong>';
+    subs.forEach(function(sub,i){
+        html += '<div class="area-spot-item" onclick="navTo('+sub.lat+','+sub.lng+')" style="cursor:pointer;">'+
+        '<span class="area-spot-num">'+(i+1)+'</span><div class="area-spot-info"><strong>'+sub.icon+' '+sub.name+'</strong>'+
+        '<p>'+sub.desc.substring(0,45)+'...</p></div><span class="area-spot-arrow">→</span></div>';
+    });
+    html += '</div><div class="area-guide-actions">'+
+    '<button class="area-btn" onclick="planAreaTour('+spotId+')"> 一键游览路线</button>'+
+    '<button class="area-btn secondary" onclick="closeAreaGuide()"> 返回全景地图</button></div></div>';
+    msgs.innerHTML = html;
+    msgs.scrollTop = 0;
+}
+function closeAreaGuide() {
+    clearSubSpots();
+    document.getElementById('chatMessages').innerHTML = '';
+    map.setView(CFG.center, CFG.zoom, { animate:true, duration:1 });
+}
+function planAreaTour(spotId) {
+    var subs = CFG.subSpots && CFG.subSpots[spotId];
+    if (!subs || subs.length<2) return;
+    for (var i=0; i<subs.length-1; i++) {
+        navTo(subs[i+1].lat, subs[i+1].lng);
+    }
+    navTo(subs[0].lat, subs[0].lng);
+}
+window.planAreaTour = planAreaTour;
+window.closeAreaGuide = closeAreaGuide;
 
 document.addEventListener('DOMContentLoaded', function() {
     initMap();
