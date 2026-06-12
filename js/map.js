@@ -65,7 +65,7 @@ scenicSpots.forEach(function(s) {
     mainSpotGcj[s.id] = { lat: s.wgsLat, lng: s.wgsLng };
 });
 
-if (AMAP_KEY) {
+function runGeocode() {
     var mapInitCalled = false;
     var geoTimeout = setTimeout(function() {
         if (!mapInitCalled) { mapInitCalled = true; fixSubSpotCoords(); if (typeof initMap === 'function') initMap(); setMapView('2d'); console.log('[geocode] timeout, init with fallback coords'); }
@@ -970,9 +970,10 @@ function setMapView(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    if (!AMAP_KEY) {
-        initMap();
-        setMapView('2d');
+    initMap();
+    setMapView('2d');
+    if (AMAP_KEY) {
+        setTimeout(function() { runGeocode(); }, 500);
     }
     var el = document.querySelector('.brand-name');
     if (el && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
