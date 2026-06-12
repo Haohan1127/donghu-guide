@@ -10,19 +10,14 @@
 <body>
     <div class="landing-container">
         <div class="particles" id="particles"></div>
-
         <div class="hero-content">
             <div class="logo-icon">
                 <svg viewBox="0 0 120 120" width="100" height="100">
                     <defs>
                         <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#4facfe"/>
-                            <stop offset="100%" style="stop-color:#00f2fe"/>
+                            <stop offset="0%" style="stop-color:#4facfe"/><stop offset="100%" style="stop-color:#00f2fe"/>
                         </linearGradient>
-                        <filter id="glow">
-                            <feGaussianBlur stdDeviation="3" result="blur"/>
-                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
+                        <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
                     </defs>
                     <circle cx="60" cy="45" r="35" fill="none" stroke="url(#logoGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
                     <path d="M60 25 C35 38 22 62 30 80 C38 95 55 100 60 100 C65 100 82 95 90 80 C98 62 85 38 60 25Z" fill="url(#logoGrad)" opacity="0.7"/>
@@ -31,37 +26,33 @@
                     <circle cx="72" cy="58" r="3" fill="white" opacity="0.8"/>
                 </svg>
             </div>
-
             <h1 class="main-title">
                 <span class="title-line">智慧景区导览</span>
                 <span class="title-sub">AI 导览机器人 · 多景区智能服务</span>
             </h1>
-
             <div class="area-cards">
-                <div class="area-card" onclick="location.href='donghu.html'">
+                <div class="area-card" onclick="location.href='guide.html?area=donghu'">
                     <div class="card-icon">🌊</div>
                     <h3>武汉东湖</h3>
                     <p>中国最大城中湖<br>5A级 · 88km²水域</p>
                     <span class="card-enter">进入导览 →</span>
                 </div>
-                <div class="area-card" onclick="location.href='xihu.html'">
+                <div class="area-card" onclick="location.href='guide.html?area=xihu'">
                     <div class="card-icon">🏞️</div>
                     <h3>杭州西湖</h3>
                     <p>世界文化遗产<br>5A级 · 十大胜景</p>
                     <span class="card-enter">进入导览 →</span>
                 </div>
-                <div class="area-card" onclick="location.href='huanghelou.html'">
+                <div class="area-card" onclick="location.href='guide.html?area=huanghelou'">
                     <div class="card-icon">🏯</div>
                     <h3>武汉黄鹤楼</h3>
                     <p>天下江山第一楼<br>5A级 · 千年名楼</p>
                     <span class="card-enter">进入导览 →</span>
                 </div>
             </div>
-
             <p class="footer-note">2026 软件杯 · A5 景区导览机器人</p>
         </div>
     </div>
-
     <script>
         var c = document.getElementById('particles');
         for (var i = 0; i < 50; i++) {
