@@ -119,7 +119,7 @@ const lakeCoords = lakeWgsCoords.map(function(p) { return gcj(p[1], p[0]); });
 const maxBoundsSW = gcj(114.32, 30.49);
 const maxBoundsNE = gcj(114.46, 30.63);
 
-const AMAP_KEY = '';
+const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
 const AMAP_URLS = {
     walking: 'https://restapi.amap.com/v3/direction/walking',
@@ -678,7 +678,7 @@ function drawFallbackLine(startLat, startLng, endLat, endLng) {
     '<span class="route-mode-badge">⚠ 直线参考</span>' +
     '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行约' + walkMin + '分钟</span></div>' +
     '</div>' +
-    '<div class="route-error">OSRM 路由服务暂不可用，显示为直线参考。请检查网络后重试。</div>';
+    '<div class="route-error">路径规划服务暂不可用，显示为直线参考。请检查网络后重试。</div>';
 
     panel.style.display = 'block';
     panel.classList.add('visible');
