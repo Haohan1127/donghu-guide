@@ -7,6 +7,8 @@ document.title = (areaConfig.name || '景区') + ' · 智慧导览';
 document.addEventListener('DOMContentLoaded', function() {
     var el = document.querySelector('.brand-name');
     if (el && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
+    var robotEl = document.getElementById('robotName');
+    if (robotEl && areaConfig.name) robotEl.textContent = areaConfig.name.substring(0,4) + '小智 AI';
 });
 
 function wgs84ToGcj02(lng, lat) {
@@ -284,16 +286,19 @@ var currentTransportMode = 'walking';
 var currentRouteData = null;
 
 function initMap() {
-    map = L.map('eastLakeMap', {
+    var mapOpts = {
         center: eastLakeCenter,
         zoom: areaConfig.zoom || 13,
         zoomControl: false,
         attributionControl: false,
-        maxBounds: [maxBoundsSW, maxBoundsNE],
-        maxBoundsViscosity: 0.5,
         fadeAnimation: true,
         zoomAnimation: true
-    });
+    };
+    if (currentArea === 'donghu') {
+        mapOpts.maxBounds = [maxBoundsSW, maxBoundsNE];
+        mapOpts.maxBoundsViscosity = 0.5;
+    }
+    map = L.map('eastLakeMap', mapOpts);
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.attribution({ position: 'bottomleft', prefix: '© 武汉东湖智慧导览' }).addTo(map);
