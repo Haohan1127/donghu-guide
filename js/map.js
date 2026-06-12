@@ -255,6 +255,43 @@ const subSpotsData = {
 
 window.subSpotsData = subSpotsData;
 
+var mainSpotGcj = {};
+scenicSpots.forEach(function(s) {
+    mainSpotGcj[s.id] = { lat: s.lat, lng: s.lng };
+});
+
+(function fixSubSpotCoords() {
+    var areaOffsets = {
+        1: { baseId: 1, spots: { s1:[0.000,-0.002], s2:[-0.001,-0.001], s3:[0.001,0.001], s4:[-0.002,0.002], s5:[-0.001,-0.003] } },
+        2: { baseId: 2, spots: { s6:[0.001,0.001], s7:[-0.001,0.000], s8:[-0.002,0.001], s9:[0.002,0.000], s10:[0.000,0.002], s11:[0.003,-0.001] } },
+        3: { baseId: 3, spots: { s12:[0.001,0.001], s13:[-0.001,0.000], s14:[0.000,0.002], s15:[0.002,-0.001] } },
+        4: { baseId: 4, spots: { s16:[0.001,0.001], s17:[0.003,-0.001], s18:[0.001,0.000] } },
+        5: { baseId: 5, spots: { s19:[0.000,0.000], s20:[0.001,-0.001], s21:[0.002,-0.002] } },
+        6: { baseId: 6, spots: { s36:[-0.002,0.004], s37:[0.001,0.001], s38:[0.003,-0.002], s39:[0.006,0.003] } },
+        7: { baseId: 7, spots: { s22:[0.000,0.000], s23:[0.000,0.001], s24:[0.001,0.000], s25:[-0.001,0.000] } },
+        8: { baseId: 8, spots: { s26:[0.000,0.001], s27:[0.001,0.000], s28:[0.000,-0.001], s29:[0.002,0.000] } },
+        9: { baseId: 9, spots: { s30:[0.000,0.001], s31:[-0.001,0.000], s32:[0.001,0.000] } },
+        13: { baseId: 13, spots: { s33:[0.000,0.000], s34:[-0.001,0.001], s35:[0.001,0.001] } }
+    };
+
+    Object.keys(subSpotsData).forEach(function(areaId) {
+        var cfg = areaOffsets[areaId];
+        if (!cfg) return;
+        var base = mainSpotGcj[cfg.baseId];
+        if (!base) return;
+        var area = subSpotsData[areaId];
+        area.spots.forEach(function(sub) {
+            var off = cfg.spots[sub.id];
+            if (off) {
+                sub.lat = base.lat + off[0];
+                sub.lng = base.lng + off[1];
+            }
+        });
+    });
+})();
+
+console.log('[subSpots] v3.2 fixed, 磨山spots:', JSON.stringify(subSpotsData[2].spots.map(function(s){return s.name+':['+s.lat.toFixed(4)+','+s.lng.toFixed(4)+']';})));
+
 var currentSubMarkers = [];
 var currentSubAreaId = null;
 
