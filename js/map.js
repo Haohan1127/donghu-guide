@@ -147,11 +147,11 @@ const subSpotsData = {
         tips: '免费开放，建议游玩2-3小时。可乘地铁8号线至梨园站。',
         icon: '🏛️',
         spots: [
-            { id: 's1', name: '行吟阁', lng: 114.382, lat: 30.560, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。', tags: ['屈原','古建筑','打卡'] },
-            { id: 's2', name: '屈原纪念馆', lng: 114.381, lat: 30.561, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富。', tags: ['楚辞','文化','展览'] },
-            { id: 's3', name: '鲁迅广场', lng: 114.379, lat: 30.563, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。', tags: ['鲁迅','休闲','广场'] },
-            { id: 's4', name: '听涛轩', lng: 114.377, lat: 30.564, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵。', tags: ['观湖','亭台','休憩'] },
-            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.559, icon: '🏯', desc: '取自"沧浪之水清兮"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
+            { id: 's1', name: '行吟阁', lng: 114.383, lat: 30.559, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。', tags: ['屈原','古建筑','打卡'] },
+            { id: 's2', name: '屈原纪念馆', lng: 114.382, lat: 30.560, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富。', tags: ['楚辞','文化','展览'] },
+            { id: 's3', name: '鲁迅广场', lng: 114.384, lat: 30.562, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。', tags: ['鲁迅','休闲','广场'] },
+            { id: 's4', name: '听涛轩', lng: 114.381, lat: 30.563, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵。', tags: ['观湖','亭台','休憩'] },
+            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.558, icon: '🏯', desc: '取自"沧浪之水清兮"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
         ]
     },
     2: {
@@ -159,12 +159,12 @@ const subSpotsData = {
         tips: '门票60元/人，建议游玩3-4小时。春秋两季最美，可乘索道上山。',
         icon: '⛰️',
         spots: [
-            { id: 's6', name: '楚天台', lng: 114.409, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景。', tags: ['观景','地标','楚国'] },
-            { id: 's7', name: '朱碑亭', lng: 114.407, lat: 30.550, icon: '🏯', desc: '为纪念朱德元帅题词而建，可远眺东湖与磨山全貌。', tags: ['历史','名人','观景'] },
-            { id: 's8', name: '杜鹃园', lng: 114.406, lat: 30.551, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红。', tags: ['花卉','春季','摄影'] },
-            { id: 's9', name: '楚城', lng: 114.410, lat: 30.550, icon: '🏰', desc: '仿古楚国城楼建筑群，含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
-            { id: 's10', name: '桂花园', lng: 114.405, lat: 30.553, icon: '🌼', desc: '秋季桂花飘香，金桂银桂丹桂争相绽放。', tags: ['花卉','秋季','园林'] },
-            { id: 's11', name: '磨山索道', lng: 114.412, lat: 30.547, icon: '🚡', desc: '全长约800米观光索道，空中俯瞰东湖全景。', tags: ['索道','观光','全景'] }
+            { id: 's6', name: '楚天台', lng: 114.414, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景。', tags: ['观景','地标','楚国'] },
+            { id: 's7', name: '朱碑亭', lng: 114.412, lat: 30.548, icon: '🏯', desc: '为纪念朱德元帅题词而建，可远眺东湖与磨山全貌。', tags: ['历史','名人','观景'] },
+            { id: 's8', name: '杜鹃园', lng: 114.411, lat: 30.549, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红。', tags: ['花卉','春季','摄影'] },
+            { id: 's9', name: '楚城', lng: 114.415, lat: 30.548, icon: '🏰', desc: '仿古楚国城楼建筑群，含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
+            { id: 's10', name: '桂花园', lng: 114.413, lat: 30.550, icon: '🌼', desc: '秋季桂花飘香，金桂银桂丹桂争相绽放。', tags: ['花卉','秋季','园林'] },
+            { id: 's11', name: '磨山索道', lng: 114.416, lat: 30.546, icon: '🚡', desc: '全长约800米观光索道，空中俯瞰东湖全景。', tags: ['索道','观光','全景'] }
         ]
     },
     3: {
@@ -172,10 +172,10 @@ const subSpotsData = {
         tips: '门票13元/人，建议游玩2-3小时。黄昏时分最美，适合拍照打卡。',
         icon: '🦆',
         spots: [
-            { id: 's12', name: '雁洲索桥', lng: 114.418, lat: 30.580, icon: '🌉', desc: '长120米铁索桥横跨湖面，情侣常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
-            { id: 's13', name: '鹊桥', lng: 114.416, lat: 30.579, icon: '💑', desc: '仿牛郎织女传说而建，七夕时节最受欢迎。', tags: ['爱情','打卡','传说'] },
-            { id: 's14', name: '观鸟台', lng: 114.417, lat: 30.581, icon: '🔭', desc: '可观测白鹭、苍鹭等数十种水鸟，秋冬候鸟众多。', tags: ['观鸟','湿地','生态'] },
-            { id: 's15', name: '湿地栈道', lng: 114.419, lat: 30.578, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态。', tags: ['栈道','生态','漫步'] }
+            { id: 's12', name: '雁洲索桥', lng: 114.421, lat: 30.579, icon: '🌉', desc: '长120米铁索桥横跨湖面，情侣常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
+            { id: 's13', name: '鹊桥', lng: 114.419, lat: 30.578, icon: '💑', desc: '仿牛郎织女传说而建，七夕时节最受欢迎。', tags: ['爱情','打卡','传说'] },
+            { id: 's14', name: '观鸟台', lng: 114.420, lat: 30.580, icon: '🔭', desc: '可观测白鹭、苍鹭等数十种水鸟，秋冬候鸟众多。', tags: ['观鸟','湿地','生态'] },
+            { id: 's15', name: '湿地栈道', lng: 114.422, lat: 30.577, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态。', tags: ['栈道','生态','漫步'] }
         ]
     },
     4: {
@@ -183,9 +183,9 @@ const subSpotsData = {
         tips: '免费开放（部分项目收费），建议游玩3-4小时。',
         icon: '🌲',
         spots: [
-            { id: 's16', name: '猴山', lng: 114.423, lat: 30.540, icon: '🐒', desc: '数十只猕猴自由活动的山林，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
-            { id: 's17', name: '太渔桥', lng: 114.426, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布。', tags: ['古桥','松林','野趣'] },
-            { id: 's18', name: '森林步道', lng: 114.424, lat: 30.539, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，天然氧吧。', tags: ['徒步','森林','健身'] }
+            { id: 's16', name: '猴山', lng: 114.428, lat: 30.539, icon: '🐒', desc: '数十只猕猴自由活动的山林，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
+            { id: 's17', name: '太渔桥', lng: 114.431, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布。', tags: ['古桥','松林','野趣'] },
+            { id: 's18', name: '森林步道', lng: 114.429, lat: 30.538, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，天然氧吧。', tags: ['徒步','森林','健身'] }
         ]
     },
     5: {
@@ -193,9 +193,9 @@ const subSpotsData = {
         tips: '免费区域为主，樱花季需预约进校。建议早晨前往凌波门看日出。',
         icon: '🏫',
         spots: [
-            { id: 's19', name: '凌波门栈桥', lng: 114.364, lat: 30.542, icon: '🌅', desc: '东湖日出最美拍摄点，武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
-            { id: 's20', name: '樱花大道', lng: 114.366, lat: 30.541, icon: '🌸', desc: '300米大道樱花夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
-            { id: 's21', name: '老斋舍', lng: 114.367, lat: 30.540, icon: '🏛️', desc: '武大标志性民国建筑群，樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
+            { id: 's19', name: '凌波门栈桥', lng: 114.369, lat: 30.541, icon: '🌅', desc: '东湖日出最美拍摄点，武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
+            { id: 's20', name: '樱花大道', lng: 114.371, lat: 30.540, icon: '🌸', desc: '300米大道樱花夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
+            { id: 's21', name: '老斋舍', lng: 114.372, lat: 30.539, icon: '🏛️', desc: '武大标志性民国建筑群，樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
         ]
     },
     7: {
@@ -203,10 +203,10 @@ const subSpotsData = {
         tips: '免费参观需提前预约。开放时间9:00-17:00（周一闭馆）。建议游玩2-3小时。',
         icon: '🏛️',
         spots: [
-            { id: 's22', name: '曾侯乙展厅', lng: 114.368, lat: 30.564, icon: '🎵', desc: '展出曾侯乙编钟等改写世界音乐史的国宝，每天有编钟演奏表演。', tags: ['编钟','国宝','演奏'] },
-            { id: 's23', name: '越王勾践剑展厅', lng: 114.368, lat: 30.565, icon: '🗡️', desc: '两千余年不锈的传奇宝剑，剑身菱形暗格花纹精美绝伦。', tags: ['宝剑','传奇','国宝'] },
-            { id: 's24', name: '楚文化展厅', lng: 114.369, lat: 30.564, icon: '🏺', desc: '展示楚国青铜器、漆器、丝织品等，再现灿烂的楚文化。', tags: ['青铜器','漆器','楚文化'] },
-            { id: 's25', name: '临展厅', lng: 114.367, lat: 30.564, icon: '🖼️', desc: '不定期举办国内外文物特展，每次都有不同主题。', tags: ['特展','临时','文化'] }
+            { id: 's22', name: '曾侯乙展厅', lng: 114.373, lat: 30.563, icon: '🎵', desc: '展出曾侯乙编钟等改写世界音乐史的国宝，每天有编钟演奏表演。', tags: ['编钟','国宝','演奏'] },
+            { id: 's23', name: '越王勾践剑厅', lng: 114.373, lat: 30.564, icon: '🗡️', desc: '两千余年不锈的传奇宝剑，剑身菱形暗格花纹精美绝伦。', tags: ['宝剑','传奇','国宝'] },
+            { id: 's24', name: '楚文化展厅', lng: 114.374, lat: 30.563, icon: '🏺', desc: '展示楚国青铜器、漆器、丝织品等，再现灿烂的楚文化。', tags: ['青铜器','漆器','楚文化'] },
+            { id: 's25', name: '临展厅', lng: 114.372, lat: 30.563, icon: '🖼️', desc: '不定期举办国内外文物特展，每次都有不同主题。', tags: ['特展','临时','文化'] }
         ]
     },
     8: {
@@ -214,10 +214,10 @@ const subSpotsData = {
         tips: '门票60元/人（樱花季），最佳观赏期3月中下旬至4月上旬。夜樱开放18:00-21:30。',
         icon: '🌸',
         spots: [
-            { id: 's26', name: '早樱区', lng: 114.401, lat: 30.553, icon: '🌸', desc: '种植河津樱、寒绯樱等早开品种，2月底即可赏花。', tags: ['早樱','粉色','2-3月'] },
-            { id: 's27', name: '染井吉野区', lng: 114.402, lat: 30.552, icon: '🌸', desc: '樱花园核心区，万株染井吉野同时盛放，如云似霞。', tags: ['主景区','白色','3月'] },
-            { id: 's28', name: '夜樱观赏区', lng: 114.402, lat: 30.551, icon: '✨', desc: '夜间灯光秀下的樱花别具梦幻色彩，是摄影爱好者的天堂。', tags: ['夜樱','灯光','梦幻'] },
-            { id: 's29', name: '樱花大道', lng: 114.403, lat: 30.552, icon: '🛤️', desc: '长约500米的樱花长廊，漫步其中仿佛置身粉色隧道。', tags: ['长廊','漫步','拍照'] }
+            { id: 's26', name: '早樱区', lng: 114.406, lat: 30.552, icon: '🌸', desc: '种植河津樱、寒绯樱等早开品种，2月底即可赏花。', tags: ['早樱','粉色','2-3月'] },
+            { id: 's27', name: '染井吉野区', lng: 114.408, lat: 30.551, icon: '🌸', desc: '樱花园核心区，万株染井吉野同时盛放，如云似霞。', tags: ['主景区','白色','3月'] },
+            { id: 's28', name: '夜樱观赏区', lng: 114.407, lat: 30.550, icon: '✨', desc: '夜间灯光秀下的樱花别具梦幻色彩，是摄影爱好者的天堂。', tags: ['夜樱','灯光','梦幻'] },
+            { id: 's29', name: '樱花大道', lng: 114.409, lat: 30.551, icon: '🛤️', desc: '长约500米的樱花长廊，漫步其中仿佛置身粉色隧道。', tags: ['长廊','漫步','拍照'] }
         ]
     },
     9: {
@@ -225,9 +225,9 @@ const subSpotsData = {
         tips: '门票40元/人（梅花季），最佳观赏期1月至3月。',
         icon: '🌺',
         spots: [
-            { id: 's30', name: '古梅区', lng: 114.405, lat: 30.556, icon: '🌳', desc: '树龄超百年的古梅树群，枝干苍劲，花开时暗香浮动。', tags: ['古树','珍稀','百年'] },
-            { id: 's31', name: '品种展示园', lng: 114.404, lat: 30.555, icon: '🌸', desc: '集中展示320余种梅花，含金钱绿萼、白须朱砂等名品。', tags: ['名品','学习','多样'] },
-            { id: 's32', name: '赏梅亭', lng: 114.406, lat: 30.555, icon: '🏯', desc: '位于梅园高处的观景亭，俯瞰梅林花海的最佳位置。', tags: ['观景','拍照','亭台'] }
+            { id: 's30', name: '古梅区', lng: 114.410, lat: 30.555, icon: '🌳', desc: '树龄超百年的古梅树群，枝干苍劲，花开时暗香浮动。', tags: ['古树','珍稀','百年'] },
+            { id: 's31', name: '品种展示园', lng: 114.409, lat: 30.554, icon: '🌸', desc: '集中展示320余种梅花，含金钱绿萼、白须朱砂等名品。', tags: ['名品','学习','多样'] },
+            { id: 's32', name: '赏梅亭', lng: 114.411, lat: 30.554, icon: '🏯', desc: '位于梅园高处的观景亭，俯瞰梅林花海的最佳位置。', tags: ['观景','拍照','亭台'] }
         ]
     },
     13: {
@@ -235,9 +235,9 @@ const subSpotsData = {
         tips: '门票120元/人，建议游玩3-4小时。海豚表演每天多场次。',
         icon: '🐬',
         spots: [
-            { id: 's33', name: '海底世界', lng: 114.374, lat: 30.569, icon: '🐠', desc: '拥有海底隧道、鲨鱼馆、水母宫等区域，海豚表演最受欢迎。', tags: ['海豚','隧道','表演'] },
-            { id: 's34', name: '飞鸟世界', lng: 114.373, lat: 30.570, icon: '🦜', desc: '开放式鸟类乐园，鹦鹉、孔雀自由飞翔，可近距离互动喂食。', tags: ['鸟类','互动','亲子'] },
-            { id: 's35', name: '水世界', lng: 114.375, lat: 30.570, icon: '🌊', desc: '夏季开放的大型水上乐园，包含造浪池、水滑梯等设施。', tags: ['水上','夏季','娱乐'] }
+            { id: 's33', name: '海底世界', lng: 114.379, lat: 30.568, icon: '🐠', desc: '拥有海底隧道、鲨鱼馆、水母宫等区域，海豚表演最受欢迎。', tags: ['海豚','隧道','表演'] },
+            { id: 's34', name: '飞鸟世界', lng: 114.378, lat: 30.569, icon: '🦜', desc: '开放式鸟类乐园，鹦鹉、孔雀自由飞翔，可近距离互动喂食。', tags: ['鸟类','互动','亲子'] },
+            { id: 's35', name: '水世界', lng: 114.380, lat: 30.569, icon: '🌊', desc: '夏季开放的大型水上乐园，包含造浪池、水滑梯等设施。', tags: ['水上','夏季','娱乐'] }
         ]
     },
     6: {
@@ -245,21 +245,14 @@ const subSpotsData = {
         tips: '免费开放，共享单车随处可见（约1元/30分钟）。推荐早晨或傍晚骑行。',
         icon: '🚴',
         spots: [
-            { id: 's36', name: '湖中道起点', lng: 114.380, lat: 30.570, icon: '▶', desc: '梨园广场出发，全长6km的湖心穿越路段，最经典的绿道段。', tags: ['起点','经典','梨园'] },
-            { id: 's37', name: '爱心岛观景台', lng: 114.388, lat: 30.567, icon: '💚', desc: '湖中道中段观景平台，可俯瞰湖心岛屿，适合拍照打卡。', tags: ['观景','拍照','岛'] },
-            { id: 's38', name: '湖山道交汇', lng: 114.395, lat: 30.562, icon: '🔀', desc: '湖中道与湖山道交汇处，可换线至磨山方向，沿途湖光山色。', tags: ['交汇','换线','分叉'] },
-            { id: 's39', name: '郊野道入口', lng: 114.410, lat: 30.570, icon: '🌿', desc: '进入落雁方向的田园风光段，沿途可赏湿地、农舍、花田。', tags: ['田园','湿地','慢行'] }
+            { id: 's36', name: '湖中道入口', lng: 114.385, lat: 30.569, icon: '▶', desc: '梨园广场出发，全长6km的湖心穿越路段，最经典的绿道段。', tags: ['起点','经典','梨园'] },
+            { id: 's37', name: '爱心岛观景台', lng: 114.393, lat: 30.566, icon: '💚', desc: '湖中道中段观景平台，可俯瞰湖心岛屿，适合拍照打卡。', tags: ['观景','拍照','岛'] },
+            { id: 's38', name: '湖山道交汇', lng: 114.400, lat: 30.561, icon: '🔀', desc: '湖中道与湖山道交汇处，可换线至磨山方向，沿途湖光山色。', tags: ['交汇','换线','分叉'] },
+            { id: 's39', name: '郊野道入口', lng: 114.416, lat: 30.569, icon: '🌿', desc: '进入落雁方向的田园风光段，沿途可赏湿地、农舍、花田。', tags: ['田园','湿地','慢行'] }
         ]
     }
 };
 
-Object.keys(subSpotsData).forEach(function(id) {
-    subSpotsData[id].spots.forEach(function(sub) {
-        var gc = gcj(sub.lng, sub.lat);
-        sub.gcjLat = gc[0];
-        sub.gcjLng = gc[1];
-    });
-});
 window.subSpotsData = subSpotsData;
 
 var currentSubMarkers = [];
@@ -273,7 +266,8 @@ function showSubSpotMarkers(areaId) {
 
     var bounds = [];
     data.spots.forEach(function(sub) {
-        var gc = gcj(sub.lng, sub.lat);
+        var lat = sub.lat;
+        var lng = sub.lng;
         var color = '#ff6b6b';
         var svgIcon =
         '<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">' +
@@ -283,7 +277,7 @@ function showSubSpotMarkers(areaId) {
         '<text x="18" y="30" text-anchor="middle" font-size="12" style="font-family:Segoe UI Emoji,Apple Color Emoji,sans-serif">' + sub.icon + '</text></svg>';
 
         var icon = L.divIcon({ className: 'custom-marker', html: svgIcon, iconSize: [36, 46], iconAnchor: [18, 46], popupAnchor: [0, -48] });
-        var marker = L.marker([gc[0], gc[1]], { icon: icon }).addTo(map);
+        var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
         marker.bindTooltip(sub.name, { direction: 'top', offset: [0, -44], className: 'spot-tooltip', opacity: 0.95 });
 
         var popupHtml =
@@ -291,12 +285,12 @@ function showSubSpotMarkers(areaId) {
         '<p>' + sub.desc + '</p>' +
         '<div class="popup-tags">' + sub.tags.map(function(t){ return '<span class="popup-tag">#'+t+'</span>'; }).join('') + '</div>' +
         '<div class="popup-actions">' +
-        '<button onclick="window._navToSub(' + gc[0] + ',' + gc[1] + ')" class="popup-btn popup-btn-primary"> 步行到此</button>' +
+        '<button onclick="window._navToSub(' + lat + ',' + lng + ')" class="popup-btn popup-btn-primary"> 步行到此</button>' +
         '</div></div>';
         marker.bindPopup(popupHtml, { className: 'spot-popup', maxWidth: 280, closeButton: true });
-        marker.on('click', function() { map.flyTo([gc[0], gc[1]], 17, { duration: 0.8 }); });
+        marker.on('click', function() { map.flyTo([lat, lng], 17, { duration: 0.8 }); });
         currentSubMarkers.push(marker);
-        bounds.push([gc[0], gc[1]]);
+        bounds.push([lat, lng]);
     });
 
     if (bounds.length > 0) {
@@ -329,8 +323,7 @@ window.planAreaSubRoute = function(areaId) {
 
     var gcjWaypoints = [];
     data.spots.forEach(function(sub) {
-        var gc = gcj(sub.lng, sub.lat);
-        gcjWaypoints.push([gc[1], gc[0]]);
+        gcjWaypoints.push([sub.lng, sub.lat]);
     });
 
     currentRouteWaypoints = gcjWaypoints;

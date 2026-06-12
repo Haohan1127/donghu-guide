@@ -204,8 +204,8 @@ function showAreaGuide(areaId) {
     html += '<div class="area-guide-spots"><strong>景点分布（' + data.spots.length + '处）</strong>';
 
     data.spots.forEach(function(sub, i) {
-        var gLat = sub.gcjLat || sub.lat;
-        var gLng = sub.gcjLng || sub.lng;
+        var gLat = sub.lat;
+        var gLng = sub.lng;
 
         html +=
         '<div class="area-spot-item" onclick="window._navToSub(' + gLat + ',' + gLng + ')" style="cursor:pointer;">' +
