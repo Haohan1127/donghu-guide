@@ -1151,8 +1151,10 @@ function setMapView(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    if (!AMAP_KEY) {
-        initMap();
-        setMapView('2d');
-    }
+    initMap();
+    setMapView('2d');
+    var el = document.querySelector('.brand-name');
+    if (el && typeof areaConfig !== 'undefined' && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
+    var robotEl = document.getElementById('robotName');
+    if (robotEl && typeof areaConfig !== 'undefined' && areaConfig.name) robotEl.textContent = areaConfig.name.substring(0,4) + '小智 AI';
 });
