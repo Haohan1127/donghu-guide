@@ -154,7 +154,7 @@ if (AMAP_KEY) {
                 mapInitCalled = true;
                 clearTimeout(geoTimeout);
                 fixSubSpotCoords();
-                console.log('[subSpots] geocoded, 磨山spots:', JSON.stringify(subSpotsData[2].spots.map(function(s){return s.name+':['+s.lat.toFixed(4)+','+s.lng.toFixed(4)+']';})));
+                if (subSpotsData && subSpotsData[2]) console.log('[subSpots] geocoded');
                 if (typeof initMap === 'function') initMap();
                 setMapView('2d');
             }
