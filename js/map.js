@@ -1,6 +1,8 @@
 var currentArea = (function() {
     var m = location.search.match(/area=(\w+)/);
-    return (m && areaData[m[1]]) ? m[1] : 'donghu';
+    var a = (m && areaData[m[1]]) ? m[1] : 'donghu';
+    console.log('[Area] URL:', location.search, '-> area:', a, 'data:', !!areaData[a]);
+    return a;
 })();
 var areaConfig = areaData[currentArea];
 document.title = areaConfig.name + ' · 智慧导览';
