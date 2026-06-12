@@ -3,85 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>武汉东湖 · 智慧导览</title>
+    <title>智慧景区导览机器人</title>
     <link rel="stylesheet" href="css/landing.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="landing-container">
         <div class="particles" id="particles"></div>
-        
+
         <div class="hero-content">
             <div class="logo-icon">
-                <svg viewBox="0 0 120 120" width="120" height="120">
+                <svg viewBox="0 0 120 120" width="100" height="100">
                     <defs>
-                        <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" style="stop-color:#4facfe"/>
                             <stop offset="100%" style="stop-color:#00f2fe"/>
                         </linearGradient>
                         <filter id="glow">
-                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-                            <feMerge>
-                                <feMergeNode in="coloredBlur"/>
-                                <feMergeNode in="SourceGraphic"/>
-                            </feMerge>
+                            <feGaussianBlur stdDeviation="3" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                         </filter>
                     </defs>
-                    <path d="M60 15 C30 30 15 60 25 80 C35 100 55 105 60 105 C65 105 85 100 95 80 C105 60 90 30 60 15Z" fill="url(#lakeGrad)" opacity="0.3" filter="url(#glow)"/>
-                    <path d="M60 25 C35 38 22 62 30 80 C38 95 55 100 60 100 C65 100 82 95 90 80 C98 62 85 38 60 25Z" fill="url(#lakeGrad)" opacity="0.5" filter="url(#glow)"/>
-                    <path d="M60 35 C40 46 30 65 36 78 C42 90 55 94 60 94 C65 94 78 90 84 78 C90 65 80 46 60 35Z" fill="url(#lakeGrad)" opacity="0.8"/>
+                    <circle cx="60" cy="45" r="35" fill="none" stroke="url(#logoGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
+                    <path d="M60 25 C35 38 22 62 30 80 C38 95 55 100 60 100 C65 100 82 95 90 80 C98 62 85 38 60 25Z" fill="url(#logoGrad)" opacity="0.7"/>
+                    <circle cx="48" cy="55" r="3" fill="white" opacity="0.8"/>
                     <circle cx="60" cy="65" r="4" fill="white" opacity="0.9"/>
-                    <circle cx="52" cy="58" r="2" fill="white" opacity="0.6"/>
-                    <circle cx="70" cy="72" r="3" fill="white" opacity="0.7"/>
+                    <circle cx="72" cy="58" r="3" fill="white" opacity="0.8"/>
                 </svg>
             </div>
 
             <h1 class="main-title">
-                <span class="title-line">武汉东湖</span>
-                <span class="title-sub">智慧景区导览机器人</span>
+                <span class="title-line">智慧景区导览</span>
+                <span class="title-sub">AI 导览机器人 · 多景区智能服务</span>
             </h1>
 
-            <p class="hero-desc">
-                中国最大的城中湖 · 国家5A级旅游景区<br>
-                AI智能导览，让每一处风景都有故事
-            </p>
-
-            <div class="stats-row">
-                <div class="stat-item">
-                    <span class="stat-num">88</span>
-                    <span class="stat-label">平方公里水域</span>
+            <div class="area-cards">
+                <div class="area-card" onclick="location.href='main.html?area=donghu'">
+                    <div class="card-icon">🌊</div>
+                    <h3>武汉东湖</h3>
+                    <p>中国最大城中湖<br>5A级 · 88km²水域</p>
+                    <span class="card-enter">进入导览 →</span>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-num">5</span>
-                    <span class="stat-label">大核心景区</span>
+                <div class="area-card" onclick="location.href='main.html?area=xihu'">
+                    <div class="card-icon">🏞️</div>
+                    <h3>杭州西湖</h3>
+                    <p>世界文化遗产<br>5A级 · 十大胜景</p>
+                    <span class="card-enter">进入导览 →</span>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-num">100+</span>
-                    <span class="stat-label">景点地标</span>
+                <div class="area-card" onclick="location.href='main.html?area=huanghelou'">
+                    <div class="card-icon">🏯</div>
+                    <h3>武汉黄鹤楼</h3>
+                    <p>天下江山第一楼<br>5A级 · 千年名楼</p>
+                    <span class="card-enter">进入导览 →</span>
                 </div>
             </div>
-
-            <button class="enter-btn" onclick="window.location.href='main.html'">
-                <span class="btn-text">进入导览</span>
-                <span class="btn-icon">→</span>
-                <div class="btn-ripple"></div>
-            </button>
 
             <p class="footer-note">2026 软件杯 · A5 景区导览机器人</p>
         </div>
     </div>
 
     <script>
-        const particlesContainer = document.getElementById('particles');
-        for (let i = 0; i < 60; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.top = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 8 + 's';
-            particle.style.animationDuration = (8 + Math.random() * 12) + 's';
-            particle.style.width = particle.style.height = (2 + Math.random() * 4) + 'px';
-            particlesContainer.appendChild(particle);
+        var c = document.getElementById('particles');
+        for (var i = 0; i < 50; i++) {
+            var p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.top = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 8 + 's';
+            p.style.animationDuration = (8 + Math.random() * 12) + 's';
+            p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+            c.appendChild(p);
         }
     </script>
 </body>

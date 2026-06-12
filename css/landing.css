@@ -115,8 +115,67 @@ body {
     color: rgba(255, 255, 255, 0.55);
     font-size: 1rem;
     line-height: 1.8;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
     animation: titleIn 1.4s ease-out;
+}
+
+.area-cards {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    animation: titleIn 1.6s ease-out;
+}
+
+.area-card {
+    width: 200px;
+    padding: 1.5rem 1rem;
+    background: rgba(79, 172, 254, 0.06);
+    border: 1px solid rgba(79, 172, 254, 0.15);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.area-card:hover {
+    background: rgba(79, 172, 254, 0.12);
+    border-color: rgba(79, 172, 254, 0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(79, 172, 254, 0.25);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.area-card h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+}
+
+.area-card p {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+}
+
+.card-enter {
+    font-size: 0.75rem;
+    color: #4facfe;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.area-card:hover .card-enter {
+    opacity: 1;
 }
 
 .stats-row {

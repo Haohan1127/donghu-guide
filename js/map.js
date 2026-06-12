@@ -1,3 +1,12 @@
+var currentArea = (function() {
+    var m = location.search.match(/area=(\w+)/);
+    return (m && areaData[m[1]]) ? m[1] : 'donghu';
+})();
+var areaConfig = areaData[currentArea];
+document.title = areaConfig.name + ' · 智慧导览';
+var areaBrand = document.querySelector('.brand-name');
+if (areaBrand) areaBrand.textContent = areaConfig.name + '智慧导览';
+
 function wgs84ToGcj02(lng, lat) {
     var a = 6378245.0;
     var ee = 0.00669342162296594323;
@@ -54,55 +63,9 @@ function gcjToWgs84(gcjLng, gcjLat) {
 
 const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
-const eastLakeCenter = gcj(114.395, 30.556);
+const eastLakeCenter = areaConfig.center;
 
-const scenicSpots = [
-    { id: 1,  name: '听涛景区',   wgsLng: 114.378, wgsLat: 30.562, type: 'main', icon: '🏛️', tags: ['楚文化','屈原','免费'],
-      desc: '东湖最早开发的景区，以纪念屈原为主题。内有行吟阁、屈原纪念馆、鲁迅广场等文化景点，湖岸线曲折，绿树成荫，是感受楚文化的最佳去处。',
-      photo: '' },
-    { id: 2,  name: '磨山景区',   wgsLng: 114.408, wgsLat: 30.548, type: 'main', icon: '⛰️', tags: ['登山','楚天台','花海'],
-      desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。"十里磨山，八里花海"是春日磨山的真实写照。',
-      photo: '' },
-    { id: 3,  name: '落雁景区',   wgsLng: 114.415, wgsLat: 30.578, type: 'main', icon: '🦆', tags: ['湿地','观鸟','浪漫'],
-      desc: '以湿地生态闻名，是候鸟迁徙的重要栖息地。景区内芦苇荡漾，水鸟翩跹，鹊桥相会、雁洲索桥是必打卡的浪漫景点。',
-      photo: '' },
-    { id: 4,  name: '吹笛景区',   wgsLng: 114.425, wgsLat: 30.538, type: 'main', icon: '🌲', tags: ['森林','亲子','动物'],
-      desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。',
-      photo: '' },
-    { id: 5,  name: '珞洪景区',   wgsLng: 114.365, wgsLat: 30.543, type: 'main', icon: '🏫', tags: ['武汉大学','樱花','人文'],
-      desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道、老斋舍、凌波门栈桥，每一步都是风景。',
-      photo: '' },
-    { id: 6,  name: '东湖绿道',   wgsLng: 114.392, wgsLat: 30.565, type: 'route', icon: '🚴', tags: ['骑行','徒步','健身'],
-      desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。可骑行、徒步、慢跑，被誉为"武汉最美绿道"。',
-      photo: '' },
-    { id: 7,  name: '湖北省博物馆', wgsLng: 114.368, wgsLat: 30.564, type: 'culture', icon: '🏛️', tags: ['博物馆','编钟','国宝','免费'],
-      desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。免费参观，需提前预约。位于东湖听涛景区旁。',
-      photo: '' },
-    { id: 8,  name: '东湖樱花园', wgsLng: 114.402, wgsLat: 30.552, type: 'garden', icon: '🌸', tags: ['樱花','春季','摄影'],
-      desc: '世界三大樱花园之一，种植樱花树超万株。每年3月中下旬至4月上旬为最佳观赏期，夜樱赏花更是如梦如幻。',
-      photo: '' },
-    { id: 9,  name: '东湖梅园',   wgsLng: 114.405, wgsLat: 30.555, type: 'garden', icon: '🌺', tags: ['梅花','冬季','园林'],
-      desc: '中国四大梅园之一，拥有梅花品种320余个。深冬至早春（1-3月）是赏梅佳期，"踏雪寻梅"别有韵味。',
-      photo: '' },
-    { id: 10, name: '楚城',       wgsLng: 114.410, wgsLat: 30.550, type: 'culture', icon: '🏯', tags: ['楚文化','仿古','观景'],
-      desc: '磨山景区内的楚文化主题园区，有仿古楚国城楼、楚市、楚才园等。登城楼可俯瞰东湖全景，气势恢宏。',
-      photo: '' },
-    { id: 11, name: '梨园广场',   wgsLng: 114.380, wgsLat: 30.570, type: 'entrance', icon: '🚪', tags: ['入口','地铁','餐饮'],
-      desc: '东湖听涛景区主入口，地铁8号线梨园站直达。广场宽敞，是游客集散和休憩的主要场所，周边餐饮配套齐全。',
-      photo: '' },
-    { id: 12, name: '磨山索道',   wgsLng: 114.412, wgsLat: 30.547, type: 'facility', icon: '🚡', tags: ['索道','观光','全景'],
-      desc: '连接磨山南门至楚天台的观光索道，全长约800米。乘坐索道可俯瞰东湖全景和磨山花海。',
-      photo: '' },
-    { id: 13, name: '东湖海洋乐园', wgsLng: 114.374, wgsLat: 30.569, type: 'entertainment', icon: '🐬', tags: ['海洋馆','亲子','表演'],
-      desc: '包含海底世界、飞鸟世界、水世界等场馆。海豚表演、企鹅馆、水母宫深受亲子家庭喜爱。',
-      photo: '' },
-    { id: 14, name: '行吟阁',     wgsLng: 114.382, wgsLat: 30.560, type: 'culture', icon: '🏯', tags: ['屈原','古建筑','打卡'],
-      desc: '听涛景区核心建筑，为纪念屈原而建。三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。',
-      photo: '' },
-    { id: 15, name: '雁洲索桥',   wgsLng: 114.418, wgsLat: 30.580, type: 'scenic', icon: '🌉', tags: ['索桥','浪漫','拍照'],
-      desc: '落雁景区标志性景点，长120米的铁索桥横跨湖面。桥上可赏湖光山色，常有情侣在此挂锁许愿。',
-      photo: '' }
-];
+var scenicSpots = areaConfig.scenicSpots;
 
 var mainSpotGcj = {};
 scenicSpots.forEach(function(s) {
@@ -174,129 +137,14 @@ function amapPhotoUrl(wgsLng, wgsLat) {
     return 'https://restapi.amap.com/v3/staticmap?location=' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&zoom=15&size=360*200&markers=mid,,A:' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&scale=2&key=' + AMAP_KEY;
 }
 
-const recommendedRoutes = [
-    { name: '经典一日游', desc: '听涛景区 → 湖北省博物馆 → 东湖绿道骑行 → 磨山景区 → 樱花园/梅园', time: '约6-8小时', transport: '步行+骑行+观光车' },
-    { name: '亲子欢乐游', desc: '东湖海洋乐园 → 吹笛景区猴山 → 磨山索道 → 东湖绿道亲子骑行', time: '约5-6小时', transport: '步行+索道+观光车' },
-    { name: '文化深度游', desc: '湖北省博物馆 → 行吟阁 → 楚城 → 楚天台 → 屈原纪念馆', time: '约5-7小时', transport: '步行' },
-    { name: '浪漫打卡游', desc: '凌波门日出 → 珞洪景区樱花 → 雁洲索桥 → 落雁景区落日', time: '约4-6小时', transport: '步行+骑行' },
-    { name: '环湖骑行游', desc: '梨园广场出发 → 东湖绿道全程 → 途经五大景区 → 返回梨园', time: '约4-5小时（全程约30km）', transport: '骑行' }
-];
+var recommendedRoutes = areaConfig.recommendedRoutes || [];
 
-const subSpotsData = {
-    1: {
-        name: '听涛景区', desc: '东湖最早开发的景区，以纪念屈原为主题，楚文化氛围浓厚。湖岸线曲折蜿蜒，绿树成荫，亭台楼阁错落有致。',
-        tips: '免费开放，建议游玩2-3小时。可乘地铁8号线至梨园站。',
-        icon: '🏛️',
-        spots: [
-            { id: 's1', name: '行吟阁', lng: 114.383, lat: 30.559, icon: '🏯', desc: '听涛景区核心建筑，为纪念屈原而建的三层方形阁楼，雄峙湖岸。', tags: ['屈原','古建筑','打卡'] },
-            { id: 's2', name: '屈原纪念馆', lng: 114.382, lat: 30.560, icon: '📜', desc: '展示屈原生平及楚辞文化的专题纪念馆，馆藏丰富。', tags: ['楚辞','文化','展览'] },
-            { id: 's3', name: '鲁迅广场', lng: 114.384, lat: 30.562, icon: '📖', desc: '纪念鲁迅先生的广场，绿树环绕，环境清幽。', tags: ['鲁迅','休闲','广场'] },
-            { id: 's4', name: '听涛轩', lng: 114.381, lat: 30.563, icon: '🏠', desc: '临湖而建的观景亭台，风吹湖水拍岸的声音如涛声阵阵。', tags: ['观湖','亭台','休憩'] },
-            { id: 's5', name: '沧浪亭', lng: 114.380, lat: 30.558, icon: '🏯', desc: '取自"沧浪之水清兮"之意，倚栏远眺东湖碧波万顷。', tags: ['观景','古亭','拍照'] }
-        ]
-    },
-    2: {
-        name: '磨山景区', desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。',
-        tips: '门票60元/人，建议游玩3-4小时。春秋两季最美，可乘索道上山。',
-        icon: '⛰️',
-        spots: [
-            { id: 's6', name: '楚天台', lng: 114.414, lat: 30.549, icon: '🏯', desc: '磨山顶峰标志性建筑，仿楚国宫殿风格，登台可360°俯瞰东湖全景。', tags: ['观景','地标','楚国'] },
-            { id: 's7', name: '朱碑亭', lng: 114.412, lat: 30.548, icon: '🏯', desc: '为纪念朱德元帅题词而建，可远眺东湖与磨山全貌。', tags: ['历史','名人','观景'] },
-            { id: 's8', name: '杜鹃园', lng: 114.411, lat: 30.549, icon: '🌺', desc: '春季杜鹃花盛开时节，满山遍野姹紫嫣红。', tags: ['花卉','春季','摄影'] },
-            { id: 's9', name: '楚城', lng: 114.415, lat: 30.548, icon: '🏰', desc: '仿古楚国城楼建筑群，含楚市、楚才园等主题区。', tags: ['楚文化','仿古','城门'] },
-            { id: 's10', name: '桂花园', lng: 114.413, lat: 30.550, icon: '🌼', desc: '秋季桂花飘香，金桂银桂丹桂争相绽放。', tags: ['花卉','秋季','园林'] },
-            { id: 's11', name: '磨山索道', lng: 114.416, lat: 30.546, icon: '🚡', desc: '全长约800米观光索道，空中俯瞰东湖全景。', tags: ['索道','观光','全景'] }
-        ]
-    },
-    3: {
-        name: '落雁景区', desc: '以湿地生态闻名的浪漫景区，是候鸟迁徙的重要栖息地。',
-        tips: '门票13元/人，建议游玩2-3小时。黄昏时分最美，适合拍照打卡。',
-        icon: '🦆',
-        spots: [
-            { id: 's12', name: '雁洲索桥', lng: 114.421, lat: 30.579, icon: '🌉', desc: '长120米铁索桥横跨湖面，情侣常在此挂锁许愿。', tags: ['索桥','浪漫','拍照'] },
-            { id: 's13', name: '鹊桥', lng: 114.419, lat: 30.578, icon: '💑', desc: '仿牛郎织女传说而建，七夕时节最受欢迎。', tags: ['爱情','打卡','传说'] },
-            { id: 's14', name: '观鸟台', lng: 114.420, lat: 30.580, icon: '🔭', desc: '可观测白鹭、苍鹭等数十种水鸟，秋冬候鸟众多。', tags: ['观鸟','湿地','生态'] },
-            { id: 's15', name: '湿地栈道', lng: 114.422, lat: 30.577, icon: '🚶', desc: '穿梭于芦苇荡中的木质栈道，近距离感受湿地生态。', tags: ['栈道','生态','漫步'] }
-        ]
-    },
-    4: {
-        name: '吹笛景区', desc: '原名马鞍山森林公园，山林野趣浓郁，是亲子游玩的绝佳选择。',
-        tips: '免费开放（部分项目收费），建议游玩3-4小时。',
-        icon: '🌲',
-        spots: [
-            { id: 's16', name: '猴山', lng: 114.428, lat: 30.539, icon: '🐒', desc: '数十只猕猴自由活动的山林，深受儿童喜爱。', tags: ['动物','亲子','猕猴'] },
-            { id: 's17', name: '太渔桥', lng: 114.431, lat: 30.537, icon: '🌉', desc: '古色古香的石拱桥横跨溪流，桥畔松林密布。', tags: ['古桥','松林','野趣'] },
-            { id: 's18', name: '森林步道', lng: 114.429, lat: 30.538, icon: '🚶', desc: '穿行于马尾松林中的步道，全长约3公里，天然氧吧。', tags: ['徒步','森林','健身'] }
-        ]
-    },
-    5: {
-        name: '珞洪景区', desc: '武汉大学与东湖交汇处，人文与自然完美融合。',
-        tips: '免费区域为主，樱花季需预约进校。建议早晨前往凌波门看日出。',
-        icon: '🏫',
-        spots: [
-            { id: 's19', name: '凌波门栈桥', lng: 114.369, lat: 30.541, icon: '🌅', desc: '东湖日出最美拍摄点，武汉经典城市名片。', tags: ['日出','栈桥','拍照'] },
-            { id: 's20', name: '樱花大道', lng: 114.371, lat: 30.540, icon: '🌸', desc: '300米大道樱花夹道而立，每年3月吸引数十万游客。', tags: ['樱花','武大','春季'] },
-            { id: 's21', name: '老斋舍', lng: 114.372, lat: 30.539, icon: '🏛️', desc: '武大标志性民国建筑群，樱花窗棂是经典构图元素。', tags: ['建筑','民国','历史'] }
-        ]
-    },
-    7: {
-        name: '湖北省博物馆', desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。',
-        tips: '免费参观需提前预约。开放时间9:00-17:00（周一闭馆）。建议游玩2-3小时。',
-        icon: '🏛️',
-        spots: [
-            { id: 's22', name: '曾侯乙展厅', lng: 114.373, lat: 30.563, icon: '🎵', desc: '展出曾侯乙编钟等改写世界音乐史的国宝，每天有编钟演奏表演。', tags: ['编钟','国宝','演奏'] },
-            { id: 's23', name: '越王勾践剑厅', lng: 114.373, lat: 30.564, icon: '🗡️', desc: '两千余年不锈的传奇宝剑，剑身菱形暗格花纹精美绝伦。', tags: ['宝剑','传奇','国宝'] },
-            { id: 's24', name: '楚文化展厅', lng: 114.374, lat: 30.563, icon: '🏺', desc: '展示楚国青铜器、漆器、丝织品等，再现灿烂的楚文化。', tags: ['青铜器','漆器','楚文化'] },
-            { id: 's25', name: '临展厅', lng: 114.372, lat: 30.563, icon: '🖼️', desc: '不定期举办国内外文物特展，每次都有不同主题。', tags: ['特展','临时','文化'] }
-        ]
-    },
-    8: {
-        name: '东湖樱花园', desc: '世界三大樱花园之一，种植樱花树超万株，涵盖50余个品种。',
-        tips: '门票60元/人（樱花季），最佳观赏期3月中下旬至4月上旬。夜樱开放18:00-21:30。',
-        icon: '🌸',
-        spots: [
-            { id: 's26', name: '早樱区', lng: 114.406, lat: 30.552, icon: '🌸', desc: '种植河津樱、寒绯樱等早开品种，2月底即可赏花。', tags: ['早樱','粉色','2-3月'] },
-            { id: 's27', name: '染井吉野区', lng: 114.408, lat: 30.551, icon: '🌸', desc: '樱花园核心区，万株染井吉野同时盛放，如云似霞。', tags: ['主景区','白色','3月'] },
-            { id: 's28', name: '夜樱观赏区', lng: 114.407, lat: 30.550, icon: '✨', desc: '夜间灯光秀下的樱花别具梦幻色彩，是摄影爱好者的天堂。', tags: ['夜樱','灯光','梦幻'] },
-            { id: 's29', name: '樱花大道', lng: 114.409, lat: 30.551, icon: '🛤️', desc: '长约500米的樱花长廊，漫步其中仿佛置身粉色隧道。', tags: ['长廊','漫步','拍照'] }
-        ]
-    },
-    9: {
-        name: '东湖梅园', desc: '中国四大梅园之一，拥有梅花品种320余个、万余株。',
-        tips: '门票40元/人（梅花季），最佳观赏期1月至3月。',
-        icon: '🌺',
-        spots: [
-            { id: 's30', name: '古梅区', lng: 114.410, lat: 30.555, icon: '🌳', desc: '树龄超百年的古梅树群，枝干苍劲，花开时暗香浮动。', tags: ['古树','珍稀','百年'] },
-            { id: 's31', name: '品种展示园', lng: 114.409, lat: 30.554, icon: '🌸', desc: '集中展示320余种梅花，含金钱绿萼、白须朱砂等名品。', tags: ['名品','学习','多样'] },
-            { id: 's32', name: '赏梅亭', lng: 114.411, lat: 30.554, icon: '🏯', desc: '位于梅园高处的观景亭，俯瞰梅林花海的最佳位置。', tags: ['观景','拍照','亭台'] }
-        ]
-    },
-    13: {
-        name: '东湖海洋乐园', desc: '包含海底世界、飞鸟世界、水世界等场馆，亲子游玩首选。',
-        tips: '门票120元/人，建议游玩3-4小时。海豚表演每天多场次。',
-        icon: '🐬',
-        spots: [
-            { id: 's33', name: '海底世界', lng: 114.379, lat: 30.568, icon: '🐠', desc: '拥有海底隧道、鲨鱼馆、水母宫等区域，海豚表演最受欢迎。', tags: ['海豚','隧道','表演'] },
-            { id: 's34', name: '飞鸟世界', lng: 114.378, lat: 30.569, icon: '🦜', desc: '开放式鸟类乐园，鹦鹉、孔雀自由飞翔，可近距离互动喂食。', tags: ['鸟类','互动','亲子'] },
-            { id: 's35', name: '水世界', lng: 114.380, lat: 30.569, icon: '🌊', desc: '夏季开放的大型水上乐园，包含造浪池、水滑梯等设施。', tags: ['水上','夏季','娱乐'] }
-        ]
-    },
-    6: {
-        name: '东湖绿道', desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。',
-        tips: '免费开放，共享单车随处可见（约1元/30分钟）。推荐早晨或傍晚骑行。',
-        icon: '🚴',
-        spots: [
-            { id: 's36', name: '湖中道入口', lng: 114.385, lat: 30.569, icon: '▶', desc: '梨园广场出发，全长6km的湖心穿越路段，最经典的绿道段。', tags: ['起点','经典','梨园'] },
-            { id: 's37', name: '爱心岛观景台', lng: 114.393, lat: 30.566, icon: '💚', desc: '湖中道中段观景平台，可俯瞰湖心岛屿，适合拍照打卡。', tags: ['观景','拍照','岛'] },
-            { id: 's38', name: '湖山道交汇', lng: 114.400, lat: 30.561, icon: '🔀', desc: '湖中道与湖山道交汇处，可换线至磨山方向，沿途湖光山色。', tags: ['交汇','换线','分叉'] },
-            { id: 's39', name: '郊野道入口', lng: 114.416, lat: 30.569, icon: '🌿', desc: '进入落雁方向的田园风光段，沿途可赏湿地、农舍、花田。', tags: ['田园','湿地','慢行'] }
-        ]
-    }
-};
-
+var subSpotsData = areaConfig.subSpotsData || {};
 window.subSpotsData = subSpotsData;
+    1: {
 
 function fixSubSpotCoords() {
+    if (!subSpotsData || Object.keys(subSpotsData).length === 0) return;
     var areaOffsets = {
         1: { baseId: 1, spots: { s1:[0.000,-0.002], s2:[-0.001,-0.001], s3:[0.001,0.001], s4:[-0.002,0.002], s5:[-0.001,-0.003] } },
         2: { baseId: 2, spots: { s6:[0.001,0.001], s7:[-0.001,0.000], s8:[-0.002,0.001], s9:[0.002,0.000], s10:[0.000,0.002], s11:[0.003,-0.001] } },
@@ -440,7 +288,7 @@ var currentRouteData = null;
 function initMap() {
     map = L.map('eastLakeMap', {
         center: eastLakeCenter,
-        zoom: 13,
+        zoom: areaConfig.zoom,
         zoomControl: false,
         attributionControl: false,
         maxBounds: [maxBoundsSW, maxBoundsNE],
@@ -476,7 +324,7 @@ function addLakePolygon() {
         weight: 2.5,
         dashArray: '8 10'
     }).addTo(map);
-    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积约33平方公里</span>');
+    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积�?3平方公里</span>');
 }
 
 function createCustomIcon(spot) {
@@ -549,11 +397,11 @@ window._navTo = function(lat, lng) {
 window._askAI = function(wgsLng, wgsLat, name) {
     if (typeof addBotMessage === 'function') {
         var spot = scenicSpots.find(function(s) { return s.name === name; });
-        if (spot) addBotMessage('关于【' + spot.name + '】' + spot.desc);
+        if (spot) addBotMessage('关于�? + spot.name + '�? + spot.desc);
     }
     var input = document.getElementById('chatInput');
     if (input) {
-        input.value = '介绍一下' + name;
+        input.value = '介绍一�? + name;
         document.getElementById('chatPanel').classList.remove('collapsed');
         var btn = document.getElementById('sendBtn');
         if (btn) btn.click();
@@ -584,7 +432,7 @@ function toggleGPS() {
     if (!navigator.geolocation) { alert('浏览器不支持地理定位'); return; }
 
     btn.classList.add('active');
-    btn.textContent = '⏳';
+    btn.textContent = '�?;
 
     navigator.geolocation.getCurrentPosition(function(pos) {
         updateUserLocation(pos);
@@ -707,7 +555,7 @@ function doFetchAmapRoute(startLng, startLat, endLng, endLat, mode, callback) {
                 route.distance = Number(route.distance);
                 callback(null, route);
             } else {
-                callback('无可行路线');
+                callback('无可行路�?);
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -785,7 +633,7 @@ function fetchSingleAmapRoute(url, callback) {
                 route.duration = Number(route.duration);
                 callback(null, route);
             } else {
-                callback('无可行路线');
+                callback('无可行路�?);
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -809,7 +657,7 @@ function doFetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
             if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
                 callback(null, data.routes[0]);
             } else {
-                callback('无可行路线');
+                callback('无可行路�?);
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -838,7 +686,7 @@ function displayRouteOnMap(route) {
     currentRouteLayers.push(navLine);
 
     var lastCoord = coords[coords.length - 1];
-    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">�?/div>', iconSize: [30,30], iconAnchor: [15,15] });
     navEndMarker = L.marker(lastCoord, { icon: endIcon }).addTo(map);
     currentRouteLayers.push(navEndMarker);
 
@@ -851,7 +699,7 @@ function displayRouteOnMap(route) {
 var maneuverTextMap = {
     'turn-left': '左转', 'turn-right': '右转', 'turn-sharp-left': '向左后方转弯', 'turn-sharp-right': '向右后方转弯',
     'turn-slight-left': '向左前方行驶', 'turn-slight-right': '向右前方行驶', 'straight': '直行', 'uturn': '掉头',
-    'arrive': '到达目的地', 'depart': '出发', 'roundabout': '进入环岛',
+    'arrive': '到达目的�?, 'depart': '出发', 'roundabout': '进入环岛',
     'continue': '继续直行', 'new name': '继续直行', 'merge': '并道', 'fork': '靠右行驶',
     'end of road': '到达', 'off ramp': '驶出匝道', 'on ramp': '驶入匝道',
     'rotary': '通过环岛', 'exit rotary': '驶出环岛', 'notification': '继续行驶'
@@ -862,16 +710,16 @@ function getStepText(step, isAmap) {
         if (step.instruction) return step.instruction;
         var text = '';
         if (step.action) text += step.action;
-        if (step.assistant_action && step.assistant_action !== step.action) text += text ? '，' + step.assistant_action : step.assistant_action;
+        if (step.assistant_action && step.assistant_action !== step.action) text += text ? '�? + step.assistant_action : step.assistant_action;
         if (step.road) text += ' 进入' + step.road;
-        if (!text) text = '沿道路行驶';
+        if (!text) text = '沿道路行�?;
         return text;
     }
     var instr = step.maneuver.instruction || '';
     instr = instr.replace(/<[^>]+>/g, '');
     var cnLabel = maneuverTextMap[step.maneuver.type] || '';
     if (cnLabel && instr) {
-        if (instr.indexOf(cnLabel) === -1) instr = cnLabel + '，' + instr;
+        if (instr.indexOf(cnLabel) === -1) instr = cnLabel + '�? + instr;
     }
     if (!cnLabel && !instr) instr = '继续行驶';
     if (instr.length > 50) instr = instr.substring(0, 47) + '...';
@@ -922,10 +770,10 @@ function showRouteInstructions(route) {
     });
 
     panel.innerHTML =
-    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
+    '<button class="route-panel-close" onclick="window._clearNav()">�?/button>' +
     '<div class="route-summary">' +
     '<span class="route-mode-badge">' + modeLabel + '导航</span>' +
-    '<div class="route-stats"><span class="route-stat">' + distKm + ' km</span><span class="route-stat">约' + durationStr + '</span></div>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km</span><span class="route-stat">�? + durationStr + '</span></div>' +
     '</div>' +
     '<div class="route-mode-switch">' + modeBtnsHtml + '</div>' +
     '<div class="route-steps">' + stepsHtml + '</div>';
@@ -942,7 +790,7 @@ function drawFallbackLine(startLat, startLng, endLat, endLng) {
     }).addTo(map);
     currentRouteLayers.push(navLine);
 
-    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">�?/div>', iconSize: [30,30], iconAnchor: [15,15] });
     navEndMarker = L.marker([endLat, endLng], { icon: endIcon }).addTo(map);
     currentRouteLayers.push(navEndMarker);
 
@@ -959,12 +807,12 @@ function drawFallbackLine(startLat, startLng, endLat, endLng) {
     }
 
     panel.innerHTML =
-    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
+    '<button class="route-panel-close" onclick="window._clearNav()">�?/button>' +
     '<div class="route-summary">' +
-    '<span class="route-mode-badge">⚠ 直线参考</span>' +
-    '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行约' + walkMin + '分钟</span></div>' +
+    '<span class="route-mode-badge">�?直线参�?/span>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行�? + walkMin + '分钟</span></div>' +
     '</div>' +
-    '<div class="route-error">路径规划服务暂不可用，显示为直线参考。请检查网络后重试。</div>';
+    '<div class="route-error">路径规划服务暂不可用，显示为直线参考。请检查网络后重试�?/div>';
 
     panel.style.display = 'block';
     panel.classList.add('visible');
@@ -1065,7 +913,7 @@ function doFetchOSRMRouteMulti(waypointWgsList, mode, callback) {
             if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
                 callback(null, data.routes[0]);
             } else {
-                callback('无可行路线');
+                callback('无可行路�?);
             }
         } catch(e) { callback('解析失败'); }
     };

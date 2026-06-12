@@ -26,7 +26,7 @@ function initNavButtons() {
             if (view === 'map') {
                 if (typeof map !== 'undefined' && map) {
                     map.setView(
-                        scenicSpots && scenicSpots.length > 0 ? [scenicSpots[0].lat, scenicSpots[0].lng] : [30.556, 114.395],
+                        scenicSpots && scenicSpots.length > 0 ? [scenicSpots[0].lat, scenicSpots[0].lng] : (areaConfig && areaConfig.center ? areaConfig.center : [30.55, 114.3]),
                         13,
                         { animate: true, duration: 1 }
                     );

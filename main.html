@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>武汉东湖 · 智慧导览机器人</title>
+    <title>智慧景区导览</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
     <link rel="stylesheet" href="css/main.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
                 <button class="nav-btn active" data-view="map">🗺️ 景区地图</button>
                 <button class="nav-btn" data-view="spots">📍 景点列表</button>
                 <button class="nav-btn" data-view="route">🛤️ 推荐路线</button>
-                <button class="nav-btn" onclick="window.location.href='index.html'">🏠 返回首页</button>
+                <button class="nav-btn" onclick="location.href='index.html'">🏠 选择景区</button>
             </nav>
         </header>
 
@@ -118,6 +118,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+    <script src="js/areas.js"></script>
     <script src="js/map.js"></script>
     <script src="js/chatbot.js"></script>
     <script src="js/main.js"></script>
