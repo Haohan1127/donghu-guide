@@ -92,3 +92,5 @@ var areaKnowledgeBase = {
         response: '🏪 **西湖设施**：\n\n🚻 环湖有免费公厕\n🅿️ 湖滨银泰/雷峰塔停车场\n📦 游客中心可寄存行李\n♿ 环湖步道无障碍\n📶 主要区域有免费WiFi'
     }
 };
+
+knowledgeBase = areaKnowledgeBase;

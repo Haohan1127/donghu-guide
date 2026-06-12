@@ -88,3 +88,5 @@ var areaKnowledgeBase = {
         response: '🏪 **设施服务**：\n\n🚻 黄鹤楼公园/户部巷有公厕\n🅿️ 黄鹤楼停车场（约50车位）\n📦 景区游客中心可寄存\n♿ 黄鹤楼有电梯可达各层\n💡 建议游玩2-3小时'
     }
 };
+
+knowledgeBase = areaKnowledgeBase;

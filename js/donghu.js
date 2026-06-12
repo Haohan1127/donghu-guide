@@ -95,3 +95,5 @@ var areaKnowledgeBase = {
         response: '🧭 **导航指南**：点击景点→"导航到此"→自动规划真实路径\n\n🚶步行 | 🚴骑行 | 🚗驾车\n📍 右下角📍按钮启用GPS定位\n💡 点击✕清除路线'
     }
 };
+
+knowledgeBase = areaKnowledgeBase;
