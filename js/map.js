@@ -1,13 +1,9 @@
 var currentArea = (function() {
     var m = location.search.match(/area=(\w+)/);
-    var a = (m && areaData[m[1]]) ? m[1] : 'donghu';
-    console.log('[Area] URL:', location.search, '-> area:', a, 'data:', !!areaData[a]);
-    return a;
+    return (m && window.areaData && window.areaData[m[1]]) ? m[1] : 'donghu';
 })();
-var areaConfig = areaData[currentArea];
-document.title = areaConfig.name + ' · 智慧导览';
-var areaBrand = document.querySelector('.brand-name');
-if (areaBrand) areaBrand.textContent = areaConfig.name + '智慧导览';
+var areaConfig = (window.areaData || {})[currentArea] || {};
+document.title = (areaConfig.name || '景区') + ' · 智慧导览';
 
 function wgs84ToGcj02(lng, lat) {
     var a = 6378245.0;
@@ -65,9 +61,10 @@ function gcjToWgs84(gcjLng, gcjLat) {
 
 const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
-const eastLakeCenter = areaConfig.center;
-
-var scenicSpots = areaConfig.scenicSpots;
+var eastLakeCenter = areaConfig.center || [30.556, 114.395];
+var scenicSpots = areaConfig.scenicSpots || [];
+var recommendedRoutes = areaConfig.recommendedRoutes || [];
+var subSpotsData = areaConfig.subSpotsData || {};
 
 var mainSpotGcj = {};
 scenicSpots.forEach(function(s) {
@@ -139,13 +136,9 @@ function amapPhotoUrl(wgsLng, wgsLat) {
     return 'https://restapi.amap.com/v3/staticmap?location=' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&zoom=15&size=360*200&markers=mid,,A:' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&scale=2&key=' + AMAP_KEY;
 }
 
-var recommendedRoutes = areaConfig.recommendedRoutes || [];
-
-var subSpotsData = areaConfig.subSpotsData || {};
 window.subSpotsData = subSpotsData;
 
 function fixSubSpotCoords() {
-    if (!subSpotsData || Object.keys(subSpotsData).length === 0) return;
     var areaOffsets = {
         1: { baseId: 1, spots: { s1:[0.000,-0.002], s2:[-0.001,-0.001], s3:[0.001,0.001], s4:[-0.002,0.002], s5:[-0.001,-0.003] } },
         2: { baseId: 2, spots: { s6:[0.001,0.001], s7:[-0.001,0.000], s8:[-0.002,0.001], s9:[0.002,0.000], s10:[0.000,0.002], s11:[0.003,-0.001] } },
@@ -289,7 +282,7 @@ var currentRouteData = null;
 function initMap() {
     map = L.map('eastLakeMap', {
         center: eastLakeCenter,
-        zoom: areaConfig.zoom,
+        zoom: areaConfig.zoom || 13,
         zoomControl: false,
         attributionControl: false,
         maxBounds: [maxBoundsSW, maxBoundsNE],
@@ -325,7 +318,7 @@ function addLakePolygon() {
         weight: 2.5,
         dashArray: '8 10'
     }).addTo(map);
-    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积�?3平方公里</span>');
+    poly.bindPopup('<strong style="color:#4facfe;">武汉东湖</strong><br><span style="font-size:0.85rem;">水域面积约33平方公里</span>');
 }
 
 function createCustomIcon(spot) {
@@ -398,11 +391,11 @@ window._navTo = function(lat, lng) {
 window._askAI = function(wgsLng, wgsLat, name) {
     if (typeof addBotMessage === 'function') {
         var spot = scenicSpots.find(function(s) { return s.name === name; });
-        if (spot) addBotMessage('关于�? + spot.name + '�? + spot.desc);
+        if (spot) addBotMessage('关于【' + spot.name + '】' + spot.desc);
     }
     var input = document.getElementById('chatInput');
     if (input) {
-        input.value = '介绍一�? + name;
+        input.value = '介绍一下' + name;
         document.getElementById('chatPanel').classList.remove('collapsed');
         var btn = document.getElementById('sendBtn');
         if (btn) btn.click();
@@ -433,7 +426,7 @@ function toggleGPS() {
     if (!navigator.geolocation) { alert('浏览器不支持地理定位'); return; }
 
     btn.classList.add('active');
-    btn.textContent = '�?;
+    btn.textContent = '⏳';
 
     navigator.geolocation.getCurrentPosition(function(pos) {
         updateUserLocation(pos);
@@ -556,7 +549,7 @@ function doFetchAmapRoute(startLng, startLat, endLng, endLat, mode, callback) {
                 route.distance = Number(route.distance);
                 callback(null, route);
             } else {
-                callback('无可行路�?);
+                callback('无可行路线');
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -634,7 +627,7 @@ function fetchSingleAmapRoute(url, callback) {
                 route.duration = Number(route.duration);
                 callback(null, route);
             } else {
-                callback('无可行路�?);
+                callback('无可行路线');
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -658,7 +651,7 @@ function doFetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
             if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
                 callback(null, data.routes[0]);
             } else {
-                callback('无可行路�?);
+                callback('无可行路线');
             }
         } catch(e) { callback('解析失败'); }
     };
@@ -687,7 +680,7 @@ function displayRouteOnMap(route) {
     currentRouteLayers.push(navLine);
 
     var lastCoord = coords[coords.length - 1];
-    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">�?/div>', iconSize: [30,30], iconAnchor: [15,15] });
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
     navEndMarker = L.marker(lastCoord, { icon: endIcon }).addTo(map);
     currentRouteLayers.push(navEndMarker);
 
@@ -700,7 +693,7 @@ function displayRouteOnMap(route) {
 var maneuverTextMap = {
     'turn-left': '左转', 'turn-right': '右转', 'turn-sharp-left': '向左后方转弯', 'turn-sharp-right': '向右后方转弯',
     'turn-slight-left': '向左前方行驶', 'turn-slight-right': '向右前方行驶', 'straight': '直行', 'uturn': '掉头',
-    'arrive': '到达目的�?, 'depart': '出发', 'roundabout': '进入环岛',
+    'arrive': '到达目的地', 'depart': '出发', 'roundabout': '进入环岛',
     'continue': '继续直行', 'new name': '继续直行', 'merge': '并道', 'fork': '靠右行驶',
     'end of road': '到达', 'off ramp': '驶出匝道', 'on ramp': '驶入匝道',
     'rotary': '通过环岛', 'exit rotary': '驶出环岛', 'notification': '继续行驶'
@@ -711,16 +704,16 @@ function getStepText(step, isAmap) {
         if (step.instruction) return step.instruction;
         var text = '';
         if (step.action) text += step.action;
-        if (step.assistant_action && step.assistant_action !== step.action) text += text ? '�? + step.assistant_action : step.assistant_action;
+        if (step.assistant_action && step.assistant_action !== step.action) text += text ? '，' + step.assistant_action : step.assistant_action;
         if (step.road) text += ' 进入' + step.road;
-        if (!text) text = '沿道路行�?;
+        if (!text) text = '沿道路行驶';
         return text;
     }
     var instr = step.maneuver.instruction || '';
     instr = instr.replace(/<[^>]+>/g, '');
     var cnLabel = maneuverTextMap[step.maneuver.type] || '';
     if (cnLabel && instr) {
-        if (instr.indexOf(cnLabel) === -1) instr = cnLabel + '�? + instr;
+        if (instr.indexOf(cnLabel) === -1) instr = cnLabel + '，' + instr;
     }
     if (!cnLabel && !instr) instr = '继续行驶';
     if (instr.length > 50) instr = instr.substring(0, 47) + '...';
@@ -771,10 +764,10 @@ function showRouteInstructions(route) {
     });
 
     panel.innerHTML =
-    '<button class="route-panel-close" onclick="window._clearNav()">�?/button>' +
+    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
     '<div class="route-summary">' +
     '<span class="route-mode-badge">' + modeLabel + '导航</span>' +
-    '<div class="route-stats"><span class="route-stat">' + distKm + ' km</span><span class="route-stat">�? + durationStr + '</span></div>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km</span><span class="route-stat">约' + durationStr + '</span></div>' +
     '</div>' +
     '<div class="route-mode-switch">' + modeBtnsHtml + '</div>' +
     '<div class="route-steps">' + stepsHtml + '</div>';
@@ -791,7 +784,7 @@ function drawFallbackLine(startLat, startLng, endLat, endLng) {
     }).addTo(map);
     currentRouteLayers.push(navLine);
 
-    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">�?/div>', iconSize: [30,30], iconAnchor: [15,15] });
+    var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [30,30], iconAnchor: [15,15] });
     navEndMarker = L.marker([endLat, endLng], { icon: endIcon }).addTo(map);
     currentRouteLayers.push(navEndMarker);
 
@@ -808,12 +801,12 @@ function drawFallbackLine(startLat, startLng, endLat, endLng) {
     }
 
     panel.innerHTML =
-    '<button class="route-panel-close" onclick="window._clearNav()">�?/button>' +
+    '<button class="route-panel-close" onclick="window._clearNav()">✕</button>' +
     '<div class="route-summary">' +
-    '<span class="route-mode-badge">�?直线参�?/span>' +
-    '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行�? + walkMin + '分钟</span></div>' +
+    '<span class="route-mode-badge">⚠ 直线参考</span>' +
+    '<div class="route-stats"><span class="route-stat">' + distKm + ' km（直线）</span><span class="route-stat">步行约' + walkMin + '分钟</span></div>' +
     '</div>' +
-    '<div class="route-error">路径规划服务暂不可用，显示为直线参考。请检查网络后重试�?/div>';
+    '<div class="route-error">路径规划服务暂不可用，显示为直线参考。请检查网络后重试。</div>';
 
     panel.style.display = 'block';
     panel.classList.add('visible');
@@ -914,7 +907,7 @@ function doFetchOSRMRouteMulti(waypointWgsList, mode, callback) {
             if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
                 callback(null, data.routes[0]);
             } else {
-                callback('无可行路�?);
+                callback('无可行路线');
             }
         } catch(e) { callback('解析失败'); }
     };
