@@ -417,7 +417,7 @@ function doFetchAmapRoute(startLng, startLat, endLng, endLat, mode, callback) {
                 if (route.steps) {
                     route.steps.forEach(function(step) {
                         var pts = parseAmapPolyline(step.polyline);
-                        pts.forEach(function(p) { route.geometry.coordinates.push([p[1], p[0]]); });
+                        pts.forEach(function(p) { route.geometry.coordinates.push(p); });
                     });
                 }
                 route.duration = Number(route.duration);
@@ -492,7 +492,7 @@ function fetchSingleAmapRoute(url, callback) {
                 if (route.steps) {
                     route.steps.forEach(function(step) {
                         var pts = parseAmapPolyline(step.polyline);
-                        pts.forEach(function(p) { route.geometry.coordinates.push([p[1], p[0]]); });
+                        pts.forEach(function(p) { route.geometry.coordinates.push(p); });
                     });
                 }
                 route.distance = Number(route.distance);
