@@ -4,6 +4,10 @@ var currentArea = (function() {
 })();
 var areaConfig = (window.areaData || {})[currentArea] || {};
 document.title = (areaConfig.name || '景区') + ' · 智慧导览';
+document.addEventListener('DOMContentLoaded', function() {
+    var el = document.querySelector('.brand-name');
+    if (el && areaConfig.name) el.textContent = areaConfig.name + '智慧导览';
+});
 
 function wgs84ToGcj02(lng, lat) {
     var a = 6378245.0;
@@ -61,7 +65,7 @@ function gcjToWgs84(gcjLng, gcjLat) {
 
 const AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 
-var eastLakeCenter = areaConfig.center || [30.556, 114.395];
+var eastLakeCenter = areaConfig.center ? gcj(areaConfig.center[1], areaConfig.center[0]) : [30.556, 114.395];
 var scenicSpots = areaConfig.scenicSpots || [];
 var recommendedRoutes = areaConfig.recommendedRoutes || [];
 var subSpotsData = areaConfig.subSpotsData || {};
