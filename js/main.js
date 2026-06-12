@@ -50,8 +50,11 @@ function showSpotList() {
 
     window.scenicSpots.forEach(function(spot) {
         var typeLabel = spot.type === 'main' ? '核心景区' : spot.type === 'garden' ? '花园' : spot.type === 'culture' ? '人文' : spot.type === 'entertainment' ? '娱乐' : spot.type === 'entrance' ? '入口' : spot.type === 'facility' ? '设施' : '景点';
+        var photoSrc = spot.photo || '';
+        var photoTag = photoSrc ? '<img src="' + photoSrc + '" style="width:100%;height:80px;object-fit:cover;border-radius:6px;margin-bottom:0.3rem;" onerror="this.style.display=\'none\'" />' : '';
         html +=
         '<div style="margin-top:0.8rem;padding:0.6rem;background:rgba(79,172,254,0.06);border-radius:10px;border:1px solid rgba(79,172,254,0.1);">' +
+        photoTag +
         '<div style="display:flex;justify-content:space-between;align-items:center;">' +
         '<strong>' + spot.icon + ' ' + spot.name + '</strong>' +
         '<span style="font-size:0.7rem;color:rgba(200,210,220,0.5);">' + typeLabel + '</span></div>' +

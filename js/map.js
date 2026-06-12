@@ -56,35 +56,50 @@ const eastLakeCenter = gcj(114.395, 30.556);
 
 const scenicSpots = [
     { id: 1,  name: '听涛景区',   wgsLng: 114.378, wgsLat: 30.562, type: 'main', icon: '🏛️', tags: ['楚文化','屈原','免费'],
-      desc: '东湖最早开发的景区，以纪念屈原为主题。内有行吟阁、屈原纪念馆、鲁迅广场等文化景点，湖岸线曲折，绿树成荫，是感受楚文化的最佳去处。' },
+      desc: '东湖最早开发的景区，以纪念屈原为主题。内有行吟阁、屈原纪念馆、鲁迅广场等文化景点，湖岸线曲折，绿树成荫，是感受楚文化的最佳去处。',
+      photo: '' },
     { id: 2,  name: '磨山景区',   wgsLng: 114.408, wgsLat: 30.548, type: 'main', icon: '⛰️', tags: ['登山','楚天台','花海'],
-      desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。"十里磨山，八里花海"是春日磨山的真实写照。' },
+      desc: '东湖核心景区，三面环水，六峰相连。拥有楚天台、朱碑亭、杜鹃园等著名景点。"十里磨山，八里花海"是春日磨山的真实写照。',
+      photo: '' },
     { id: 3,  name: '落雁景区',   wgsLng: 114.415, wgsLat: 30.578, type: 'main', icon: '🦆', tags: ['湿地','观鸟','浪漫'],
-      desc: '以湿地生态闻名，是候鸟迁徙的重要栖息地。景区内芦苇荡漾，水鸟翩跹，鹊桥相会、雁洲索桥是必打卡的浪漫景点。' },
+      desc: '以湿地生态闻名，是候鸟迁徙的重要栖息地。景区内芦苇荡漾，水鸟翩跹，鹊桥相会、雁洲索桥是必打卡的浪漫景点。',
+      photo: '' },
     { id: 4,  name: '吹笛景区',   wgsLng: 114.425, wgsLat: 30.538, type: 'main', icon: '🌲', tags: ['森林','亲子','动物'],
-      desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。' },
+      desc: '原名马鞍山森林公园，山林野趣浓郁。太渔桥畔听松涛，猴山上看群猴嬉戏，是亲子游玩的绝佳选择。',
+      photo: '' },
     { id: 5,  name: '珞洪景区',   wgsLng: 114.365, wgsLat: 30.543, type: 'main', icon: '🏫', tags: ['武汉大学','樱花','人文'],
-      desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道、老斋舍、凌波门栈桥，每一步都是风景。' },
+      desc: '武汉大学与东湖交汇处，人文与自然完美融合。樱花大道、老斋舍、凌波门栈桥，每一步都是风景。',
+      photo: '' },
     { id: 6,  name: '东湖绿道',   wgsLng: 114.392, wgsLat: 30.565, type: 'route', icon: '🚴', tags: ['骑行','徒步','健身'],
-      desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。可骑行、徒步、慢跑，被誉为"武汉最美绿道"。' },
+      desc: '全长101.98公里的世界级滨湖绿道，串联东湖五大景区。可骑行、徒步、慢跑，被誉为"武汉最美绿道"。',
+      photo: '' },
     { id: 7,  name: '湖北省博物馆', wgsLng: 114.368, wgsLat: 30.564, type: 'culture', icon: '🏛️', tags: ['博物馆','编钟','国宝','免费'],
-      desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。免费参观，需提前预约。位于东湖听涛景区旁。' },
+      desc: '国家一级博物馆，馆藏曾侯乙编钟、越王勾践剑等国宝级文物。免费参观，需提前预约。位于东湖听涛景区旁。',
+      photo: '' },
     { id: 8,  name: '东湖樱花园', wgsLng: 114.402, wgsLat: 30.552, type: 'garden', icon: '🌸', tags: ['樱花','春季','摄影'],
-      desc: '世界三大樱花园之一，种植樱花树超万株。每年3月中下旬至4月上旬为最佳观赏期，夜樱赏花更是如梦如幻。' },
+      desc: '世界三大樱花园之一，种植樱花树超万株。每年3月中下旬至4月上旬为最佳观赏期，夜樱赏花更是如梦如幻。',
+      photo: '' },
     { id: 9,  name: '东湖梅园',   wgsLng: 114.405, wgsLat: 30.555, type: 'garden', icon: '🌺', tags: ['梅花','冬季','园林'],
-      desc: '中国四大梅园之一，拥有梅花品种320余个。深冬至早春（1-3月）是赏梅佳期，"踏雪寻梅"别有韵味。' },
+      desc: '中国四大梅园之一，拥有梅花品种320余个。深冬至早春（1-3月）是赏梅佳期，"踏雪寻梅"别有韵味。',
+      photo: '' },
     { id: 10, name: '楚城',       wgsLng: 114.410, wgsLat: 30.550, type: 'culture', icon: '🏯', tags: ['楚文化','仿古','观景'],
-      desc: '磨山景区内的楚文化主题园区，有仿古楚国城楼、楚市、楚才园等。登城楼可俯瞰东湖全景，气势恢宏。' },
+      desc: '磨山景区内的楚文化主题园区，有仿古楚国城楼、楚市、楚才园等。登城楼可俯瞰东湖全景，气势恢宏。',
+      photo: '' },
     { id: 11, name: '梨园广场',   wgsLng: 114.380, wgsLat: 30.570, type: 'entrance', icon: '🚪', tags: ['入口','地铁','餐饮'],
-      desc: '东湖听涛景区主入口，地铁8号线梨园站直达。广场宽敞，是游客集散和休憩的主要场所，周边餐饮配套齐全。' },
+      desc: '东湖听涛景区主入口，地铁8号线梨园站直达。广场宽敞，是游客集散和休憩的主要场所，周边餐饮配套齐全。',
+      photo: '' },
     { id: 12, name: '磨山索道',   wgsLng: 114.412, wgsLat: 30.547, type: 'facility', icon: '🚡', tags: ['索道','观光','全景'],
-      desc: '连接磨山南门至楚天台的观光索道，全长约800米。乘坐索道可俯瞰东湖全景和磨山花海。' },
+      desc: '连接磨山南门至楚天台的观光索道，全长约800米。乘坐索道可俯瞰东湖全景和磨山花海。',
+      photo: '' },
     { id: 13, name: '东湖海洋乐园', wgsLng: 114.374, wgsLat: 30.569, type: 'entertainment', icon: '🐬', tags: ['海洋馆','亲子','表演'],
-      desc: '包含海底世界、飞鸟世界、水世界等场馆。海豚表演、企鹅馆、水母宫深受亲子家庭喜爱。' },
+      desc: '包含海底世界、飞鸟世界、水世界等场馆。海豚表演、企鹅馆、水母宫深受亲子家庭喜爱。',
+      photo: '' },
     { id: 14, name: '行吟阁',     wgsLng: 114.382, wgsLat: 30.560, type: 'culture', icon: '🏯', tags: ['屈原','古建筑','打卡'],
-      desc: '听涛景区核心建筑，为纪念屈原而建。三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。' },
+      desc: '听涛景区核心建筑，为纪念屈原而建。三层方形阁楼，雄峙湖岸。"行吟"二字取自屈原《楚辞·渔父》。',
+      photo: '' },
     { id: 15, name: '雁洲索桥',   wgsLng: 114.418, wgsLat: 30.580, type: 'scenic', icon: '🌉', tags: ['索桥','浪漫','拍照'],
-      desc: '落雁景区标志性景点，长120米的铁索桥横跨湖面。桥上可赏湖光山色，常有情侣在此挂锁许愿。' }
+      desc: '落雁景区标志性景点，长120米的铁索桥横跨湖面。桥上可赏湖光山色，常有情侣在此挂锁许愿。',
+      photo: '' }
 ];
 
 scenicSpots.forEach(function(s) {
@@ -103,6 +118,20 @@ const lakeCoords = lakeWgsCoords.map(function(p) { return gcj(p[1], p[0]); });
 
 const maxBoundsSW = gcj(114.32, 30.49);
 const maxBoundsNE = gcj(114.46, 30.63);
+
+const AMAP_KEY = '';
+
+const AMAP_URLS = {
+    walking: 'https://restapi.amap.com/v3/direction/walking',
+    cycling: 'https://restapi.amap.com/v4/direction/bicycling',
+    driving: 'https://restapi.amap.com/v3/direction/driving'
+};
+
+function amapPhotoUrl(wgsLng, wgsLat) {
+    if (!AMAP_KEY) return '';
+    var gc = gcj(wgsLng, wgsLat);
+    return 'https://restapi.amap.com/v3/staticmap?location=' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&zoom=15&size=360*200&markers=mid,,A:' + gc[1].toFixed(6) + ',' + gc[0].toFixed(6) + '&scale=2&key=' + AMAP_KEY;
+}
 
 const recommendedRoutes = [
     { name: '经典一日游', desc: '听涛景区 → 湖北省博物馆 → 东湖绿道骑行 → 磨山景区 → 樱花园/梅园', time: '约6-8小时', transport: '步行+骑行+观光车' },
@@ -201,8 +230,12 @@ function addScenicMarkers() {
     scenicSpots.forEach(function(spot) {
         var marker = L.marker([spot.lat, spot.lng], { icon: createCustomIcon(spot) }).addTo(map);
 
+        var photoUrl = spot.photo || amapPhotoUrl(spot.wgsLng, spot.wgsLat);
+        var photoHtml = photoUrl ? '<img src="' + photoUrl + '" alt="' + spot.name + '" class="popup-photo" onerror="this.style.display=\'none\'" />' : '<div class="popup-photo-placeholder">' + spot.icon + ' ' + spot.name + '</div>';
+
         var popupHtml =
         '<div class="popup-content">' +
+        photoHtml +
         '<h3>' + spot.icon + ' ' + spot.name + '</h3>' +
         '<p>' + spot.desc + '</p>' +
         '<div class="popup-tags">' + spot.tags.map(function(t){ return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
@@ -325,12 +358,9 @@ function navigateToSpot(lat, lng) {
     if (userLocation) { startLat = userLocation[0]; startLng = userLocation[1]; }
     else { var c = map.getCenter(); startLat = c.lat; startLng = c.lng; }
 
-    var startWgs = gcjToWgs84(startLng, startLat);
-    var endWgs = gcjToWgs84(lng, lat);
+    currentRouteWaypoints = [[startLng, startLat], [lng, lat]];
 
-    currentRouteWaypoints = [startWgs, endWgs];
-
-    fetchOSRMRoute(startWgs[0], startWgs[1], endWgs[0], endWgs[1], currentTransportMode, function(err, route) {
+    doFetchRoute(startLng, startLat, lng, lat, currentTransportMode, function(err, route) {
         if (err) {
             drawFallbackLine(startLat, startLng, lat, lng);
             return;
@@ -340,10 +370,34 @@ function navigateToSpot(lat, lng) {
     });
 }
 
-function fetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
-    var coords = startLng + ',' + startLat + ';' + endLng + ',' + endLat;
-    var url = 'https://router.project-osrm.org/route/v1/' + mode + '/' + coords +
-        '?overview=full&geometries=geojson&steps=true&alternatives=false';
+function parseAmapPolyline(poly) {
+    if (!poly) return [];
+    var result = [];
+    var pairs = poly.split(';');
+    for (var i = 0; i < pairs.length; i++) {
+        var parts = pairs[i].split(',');
+        if (parts.length >= 2) {
+            result.push([parseFloat(parts[1]), parseFloat(parts[0])]);
+        }
+    }
+    return result;
+}
+
+function doFetchRoute(startLng, startLat, endLng, endLat, mode, callback) {
+    if (AMAP_KEY) {
+        doFetchAmapRoute(startLng, startLat, endLng, endLat, mode, callback);
+    } else {
+        var startWgs = gcjToWgs84(startLng, startLat);
+        var endWgs = gcjToWgs84(endLng, endLat);
+        doFetchOSRMRoute(startWgs[0], startWgs[1], endWgs[0], endWgs[1], mode, callback);
+    }
+}
+
+function doFetchAmapRoute(startLng, startLat, endLng, endLat, mode, callback) {
+    var baseUrl = AMAP_URLS[mode] || AMAP_URLS.walking;
+    var url = baseUrl + '?origin=' + startLng.toFixed(6) + ',' + startLat.toFixed(6) +
+        '&destination=' + endLng.toFixed(6) + ',' + endLat.toFixed(6) +
+        '&key=' + AMAP_KEY;
 
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
@@ -352,8 +406,23 @@ function fetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
         if (xhr.status !== 200) { callback('HTTP ' + xhr.status); return; }
         try {
             var data = JSON.parse(xhr.responseText);
-            if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
-                callback(null, data.routes[0]);
+            var route;
+            if (data.status === '1') {
+                route = data.route && data.route.paths && data.route.paths[0];
+            } else if (data.errcode === 0) {
+                route = data.data && data.data.paths && data.data.paths[0];
+            }
+            if (route) {
+                route.geometry = { coordinates: [] };
+                if (route.steps) {
+                    route.steps.forEach(function(step) {
+                        var pts = parseAmapPolyline(step.polyline);
+                        pts.forEach(function(p) { route.geometry.coordinates.push([p[1], p[0]]); });
+                    });
+                }
+                route.duration = Number(route.duration);
+                route.distance = Number(route.distance);
+                callback(null, route);
             } else {
                 callback('无可行路线');
             }
@@ -364,8 +433,83 @@ function fetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
     xhr.send();
 }
 
-function fetchOSRMRouteWithWaypoints(waypointWgsList, mode, callback) {
-    var coords = waypointWgsList.map(function(wp) { return wp[0] + ',' + wp[1]; }).join(';');
+function doFetchAmapRouteMulti(waypointGcjList, mode, callback) {
+    var baseUrl = AMAP_URLS[mode] || AMAP_URLS.walking;
+
+    if (mode === 'driving' && waypointGcjList.length > 2) {
+        var origin = waypointGcjList[0][0].toFixed(6) + ',' + waypointGcjList[0][1].toFixed(6);
+        var dest = waypointGcjList[waypointGcjList.length - 1][0].toFixed(6) + ',' + waypointGcjList[waypointGcjList.length - 1][1].toFixed(6);
+        var wps = [];
+        for (var i = 1; i < waypointGcjList.length - 1; i++) {
+            wps.push(waypointGcjList[i][0].toFixed(6) + ',' + waypointGcjList[i][1].toFixed(6));
+        }
+        var url = baseUrl + '?origin=' + origin + '&destination=' + dest + '&waypoints=' + wps.join(';') + '&key=' + AMAP_KEY;
+        fetchSingleAmapRoute(url, callback);
+        return;
+    }
+
+    var combinedRoute = { distance: 0, duration: 0, geometry: { coordinates: [] }, steps: [], legs: [] };
+    var idx = 0;
+
+    function fetchNext() {
+        if (idx >= waypointGcjList.length - 1) {
+            callback(null, combinedRoute);
+            return;
+        }
+        var origin = waypointGcjList[idx][0].toFixed(6) + ',' + waypointGcjList[idx][1].toFixed(6);
+        var dest = waypointGcjList[idx + 1][0].toFixed(6) + ',' + waypointGcjList[idx + 1][1].toFixed(6);
+        var url = baseUrl + '?origin=' + origin + '&destination=' + dest + '&key=' + AMAP_KEY;
+        fetchSingleAmapRoute(url, function(err, seg) {
+            if (err) { callback(err); return; }
+            combinedRoute.distance += seg.distance;
+            combinedRoute.duration += seg.duration;
+            seg.geometry.coordinates.forEach(function(c) { combinedRoute.geometry.coordinates.push(c); });
+            if (seg.steps) seg.steps.forEach(function(s) { combinedRoute.steps.push(s); });
+            combinedRoute.legs.push(seg);
+            idx++;
+            fetchNext();
+        });
+    }
+    fetchNext();
+}
+
+function fetchSingleAmapRoute(url, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onload = function() {
+        if (xhr.status !== 200) { callback('HTTP ' + xhr.status); return; }
+        try {
+            var data = JSON.parse(xhr.responseText);
+            var route;
+            if (data.status === '1') {
+                route = data.route && data.route.paths && data.route.paths[0];
+            } else if (data.errcode === 0) {
+                route = data.data && data.data.paths && data.data.paths[0];
+            }
+            if (route) {
+                route.geometry = { coordinates: [] };
+                if (route.steps) {
+                    route.steps.forEach(function(step) {
+                        var pts = parseAmapPolyline(step.polyline);
+                        pts.forEach(function(p) { route.geometry.coordinates.push([p[1], p[0]]); });
+                    });
+                }
+                route.distance = Number(route.distance);
+                route.duration = Number(route.duration);
+                callback(null, route);
+            } else {
+                callback('无可行路线');
+            }
+        } catch(e) { callback('解析失败'); }
+    };
+    xhr.onerror = function() { callback('网络错误'); };
+    xhr.ontimeout = function() { callback('请求超时'); };
+    xhr.send();
+}
+
+function doFetchOSRMRoute(startLng, startLat, endLng, endLat, mode, callback) {
+    var coords = startLng + ',' + startLat + ';' + endLng + ',' + endLat;
     var url = 'https://router.project-osrm.org/route/v1/' + mode + '/' + coords +
         '?overview=full&geometries=geojson&steps=true&alternatives=false';
 
@@ -390,13 +534,17 @@ function fetchOSRMRouteWithWaypoints(waypointWgsList, mode, callback) {
 
 function displayRouteOnMap(route) {
     clearRouteLayers();
-
     currentRouteData = route;
 
-    var coords = route.geometry.coordinates.map(function(c) {
-        var gc = gcj(c[0], c[1]);
-        return [gc[0], gc[1]];
-    });
+    var coords;
+    if (AMAP_KEY) {
+        coords = route.geometry.coordinates;
+    } else {
+        coords = route.geometry.coordinates.map(function(c) {
+            var gc = gcj(c[0], c[1]);
+            return [gc[0], gc[1]];
+        });
+    }
 
     navLine = L.polyline(coords, {
         color: '#4facfe', weight: 5, opacity: 0.8, lineCap: 'round', lineJoin: 'round'
@@ -408,13 +556,41 @@ function displayRouteOnMap(route) {
     navEndMarker = L.marker(lastCoord, { icon: endIcon }).addTo(map);
     currentRouteLayers.push(navEndMarker);
 
-    map.fitBounds(navLine.getBounds().pad(0.15), { animate: true, duration: 1 });
+    try { map.fitBounds(navLine.getBounds().pad(0.15), { animate: true, duration: 1 }); } catch(e) {}
 
     var clearBtn = document.getElementById('navClearBtn');
     if (clearBtn) clearBtn.style.display = 'flex';
 }
 
-var currentRouteWaypoints = [];
+var maneuverTextMap = {
+    'turn-left': '左转', 'turn-right': '右转', 'turn-sharp-left': '向左后方转弯', 'turn-sharp-right': '向右后方转弯',
+    'turn-slight-left': '向左前方行驶', 'turn-slight-right': '向右前方行驶', 'straight': '直行', 'uturn': '掉头',
+    'arrive': '到达目的地', 'depart': '出发', 'roundabout': '进入环岛',
+    'continue': '继续直行', 'new name': '继续直行', 'merge': '并道', 'fork': '靠右行驶',
+    'end of road': '到达', 'off ramp': '驶出匝道', 'on ramp': '驶入匝道',
+    'rotary': '通过环岛', 'exit rotary': '驶出环岛', 'notification': '继续行驶'
+};
+
+function getStepText(step, isAmap) {
+    if (isAmap) {
+        if (step.instruction) return step.instruction;
+        var text = '';
+        if (step.action) text += step.action;
+        if (step.assistant_action && step.assistant_action !== step.action) text += text ? '，' + step.assistant_action : step.assistant_action;
+        if (step.road) text += ' 进入' + step.road;
+        if (!text) text = '沿道路行驶';
+        return text;
+    }
+    var instr = step.maneuver.instruction || '';
+    instr = instr.replace(/<[^>]+>/g, '');
+    var cnLabel = maneuverTextMap[step.maneuver.type] || '';
+    if (cnLabel && instr) {
+        if (instr.indexOf(cnLabel) === -1) instr = cnLabel + '，' + instr;
+    }
+    if (!cnLabel && !instr) instr = '继续行驶';
+    if (instr.length > 50) instr = instr.substring(0, 47) + '...';
+    return instr;
+}
 
 function showRouteInstructions(route) {
     var distKm = (route.distance / 1000).toFixed(1);
@@ -423,6 +599,7 @@ function showRouteInstructions(route) {
 
     var modeLabels = { walking: '步行', cycling: '骑行', driving: '驾车' };
     var modeLabel = modeLabels[currentTransportMode] || currentTransportMode;
+    var isAmap = !!AMAP_KEY;
 
     var panel = document.getElementById('routeInfoPanel');
     if (!panel) {
@@ -433,35 +610,29 @@ function showRouteInstructions(route) {
     }
 
     var stepsHtml = '';
-    route.legs.forEach(function(leg, li) {
-        if (route.legs.length > 1) {
-            stepsHtml += '<div class="route-leg-title">第' + (li+1) + '段</div>';
-        }
-        leg.steps.forEach(function(step) {
-            var instr = step.maneuver.instruction || '';
-            instr = instr.replace(/<[^>]+>/g, '');
-            if (instr.length > 60) instr = instr.substring(0, 57) + '...';
-            var stepDist = step.distance >= 1000 ? (step.distance/1000).toFixed(1)+'km' : Math.round(step.distance)+'m';
-            var icons = {
-                'turn-left': '↰', 'turn-right': '↱', 'turn-sharp-left': '⬏', 'turn-sharp-right': '⬐',
-                'turn-slight-left': '↖', 'turn-slight-right': '↗', 'straight': '↑', 'uturn': '↩',
-                'arrive': '🏁', 'depart': '▶', 'roundabout': '🔄', 'fork': '⑂',
-                'continue': '→', 'new name': '→', 'merge': '⇶'
-            };
-            var icon = icons[step.maneuver.type] || '●';
-            stepsHtml +=
-            '<div class="route-step">' +
-            '<span class="step-icon">' + icon + '</span>' +
-            '<span class="step-text">' + instr + '</span>' +
-            '<span class="step-meta">' + stepDist + '</span>' +
-            '</div>';
-        });
+    var stepsList = route.steps;
+    if (!stepsList && route.legs) {
+        stepsList = [];
+        route.legs.forEach(function(leg) { if (leg.steps) leg.steps.forEach(function(s) { stepsList.push(s); }); });
+    }
+
+    var stepCount = 0;
+    (stepsList || []).forEach(function(step) {
+        stepCount++;
+        var text = getStepText(step, isAmap);
+        var stepDist = step.distance >= 1000 ? (step.distance/1000).toFixed(1)+'km' : Math.round(step.distance)+'m';
+        stepsHtml +=
+        '<div class="route-step">' +
+        '<span class="step-num">' + stepCount + '</span>' +
+        '<span class="step-text">' + text + '</span>' +
+        '<span class="step-meta">' + stepDist + '</span>' +
+        '</div>';
     });
 
     var modeBtnsHtml = '';
     ['walking','cycling','driving'].forEach(function(m) {
         var active = currentTransportMode === m ? ' active' : '';
-        modeBtnsHtml += '<button class="rp-mode-btn' + active + '" data-mode="' + m + '" onclick="window._switchTransportMode(\'' + m + '\')">' + (m === 'walking' ? '🚶' : m === 'cycling' ? '🚴' : '🚗') + '</button>';
+        modeBtnsHtml += '<button class="rp-mode-btn' + active + '" data-mode="' + m + '" onclick="window._switchTransportMode(\'' + m + '\')">' + (m === 'walking' ? '🚶 步行' : m === 'cycling' ? '🚴 骑行' : '🚗 驾车') + '</button>';
     });
 
     panel.innerHTML =
@@ -550,38 +721,74 @@ function planRoute(startSpotId, endSpotId, waypointSpotIds, transportMode) {
         currentTransportMode = transportMode;
     }
 
-    var wgsWaypoints = [];
+    var gcjWaypoints = [];
     var spotIds = [startSpotId].concat(waypointSpotIds || []).concat([endSpotId]);
 
     spotIds.forEach(function(id) {
         var spot = scenicSpots.find(function(s) { return s.id === id; });
         if (spot) {
-            wgsWaypoints.push([spot.wgsLng, spot.wgsLat]);
+            gcjWaypoints.push([spot.lng, spot.lat]);
         }
     });
 
-    if (wgsWaypoints.length < 2) return;
+    if (gcjWaypoints.length < 2) return;
 
-    currentRouteWaypoints = wgsWaypoints;
+    currentRouteWaypoints = gcjWaypoints;
 
     var firstSpot = scenicSpots.find(function(s) { return s.id === startSpotId; });
     if (firstSpot) {
         map.flyTo([firstSpot.lat, firstSpot.lng], 14, { duration: 1 });
     }
 
-    fetchOSRMRouteWithWaypoints(wgsWaypoints, currentTransportMode, function(err, route) {
-        if (err) {
-            clearRouteLayers();
-            var gcStart = gcj(firstSpot.wgsLng, firstSpot.wgsLat);
-            var lastSpot = scenicSpots.find(function(s) { return s.id === endSpotId; });
-            var gcEnd = gcj(lastSpot.wgsLng, lastSpot.wgsLat);
-            drawFallbackLine(gcStart[0], gcStart[1], gcEnd[0], gcEnd[1]);
-            return;
-        }
-        displayRouteOnMap(route);
-        showRouteInstructions(route);
-    });
+    if (AMAP_KEY) {
+        doFetchAmapRouteMulti(gcjWaypoints, currentTransportMode, function(err, route) {
+            if (err) {
+                clearRouteLayers();
+                drawFallbackLine(gcjWaypoints[0][1], gcjWaypoints[0][0], gcjWaypoints[gcjWaypoints.length - 1][1], gcjWaypoints[gcjWaypoints.length - 1][0]);
+                return;
+            }
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    } else {
+        var wgsWaypoints = gcjWaypoints.map(function(wp) { return gcjToWgs84(wp[0], wp[1]); });
+        doFetchOSRMRouteMulti(wgsWaypoints, currentTransportMode, function(err, route) {
+            if (err) {
+                clearRouteLayers();
+                drawFallbackLine(gcjWaypoints[0][1], gcjWaypoints[0][0], gcjWaypoints[gcjWaypoints.length - 1][1], gcjWaypoints[gcjWaypoints.length - 1][0]);
+                return;
+            }
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    }
 }
+
+function doFetchOSRMRouteMulti(waypointWgsList, mode, callback) {
+    var coords = waypointWgsList.map(function(wp) { return wp[0] + ',' + wp[1]; }).join(';');
+    var url = 'https://router.project-osrm.org/route/v1/' + mode + '/' + coords +
+        '?overview=full&geometries=geojson&steps=true&alternatives=false';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onload = function() {
+        if (xhr.status !== 200) { callback('HTTP ' + xhr.status); return; }
+        try {
+            var data = JSON.parse(xhr.responseText);
+            if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                callback(null, data.routes[0]);
+            } else {
+                callback('无可行路线');
+            }
+        } catch(e) { callback('解析失败'); }
+    };
+    xhr.onerror = function() { callback('网络错误'); };
+    xhr.ontimeout = function() { callback('请求超时'); };
+    xhr.send();
+}
+
+var currentRouteWaypoints = [];
 
 function setTransportMode(mode) {
     currentTransportMode = mode;
@@ -590,12 +797,23 @@ function setTransportMode(mode) {
 window._switchTransportMode = function(mode) {
     if (!currentRouteWaypoints || currentRouteWaypoints.length < 2) return;
     currentTransportMode = mode;
-    fetchOSRMRouteWithWaypoints(currentRouteWaypoints, mode, function(err, route) {
-        if (err) return;
-        clearRouteLayers();
-        displayRouteOnMap(route);
-        showRouteInstructions(route);
-    });
+
+    if (AMAP_KEY) {
+        doFetchAmapRouteMulti(currentRouteWaypoints, mode, function(err, route) {
+            if (err) return;
+            clearRouteLayers();
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    } else {
+        var wgsWaypoints = currentRouteWaypoints.map(function(wp) { return gcjToWgs84(wp[0], wp[1]); });
+        doFetchOSRMRouteMulti(wgsWaypoints, mode, function(err, route) {
+            if (err) return;
+            clearRouteLayers();
+            displayRouteOnMap(route);
+            showRouteInstructions(route);
+        });
+    }
 };
 
 window.navigateToSpot = navigateToSpot;
