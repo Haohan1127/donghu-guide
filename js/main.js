@@ -46,7 +46,7 @@ function showSpotList() {
             '<span style="font-size:0.7rem;color:rgba(200,210,220,0.5);">' + typeLabel + '</span></div>' +
             '<p style="font-size:0.78rem;color:rgba(200,210,220,0.6);margin-top:0.3rem;">' + s.desc.substring(0, 55) + '...</p>' +
             '<div style="margin-top:0.4rem;display:flex;gap:0.3rem;">' + s.tags.map(function(t) { return '<span style="padding:0.1rem 0.4rem;background:rgba(79,172,254,0.12);border-radius:8px;font-size:0.68rem;color:#4facfe;">#' + t + '</span>'; }).join('') + '</div>' +
-            '<button onclick="navTo(' + s.lat + ',' + s.lng + ')" style="margin-top:0.4rem;padding:0.25rem 0.7rem;background:linear-gradient(135deg,#4facfe,#00c6ff);border:none;color:#fff;border-radius:12px;cursor:pointer;font-size:0.7rem;font-family:inherit;">  查看地图</button></div>';
+            '<button onclick="navTo(' + s.lat + ',' + s.lng + ',' + s.id + ')" style="margin-top:0.4rem;padding:0.25rem 0.7rem;background:linear-gradient(135deg,#4facfe,#00c6ff);border:none;color:#fff;border-radius:12px;cursor:pointer;font-size:0.7rem;font-family:inherit;">  查看地图</button></div>';
     });
     html += '</div></div>';
     msgs.innerHTML = html;

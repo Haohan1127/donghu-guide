@@ -30,29 +30,27 @@ function wgs84ToGcj02(lng, lat) {
     return [lng + dLng, lat + dLat];
 }
 
-// JSONP 方式调用高德步行路径规划 API（绕过 file:// 下的 CORS 限制）
-function _amapWalk(fromLng, fromLat, toLng, toLat, callback) {
-    var cbName = '_aw_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
-    var fired = false;
-    function done(data) {
-        if (fired) return;
-        fired = true;
-        clearTimeout(timeout);
-        var el = document.getElementById(cbName);
-        if (el && el.parentNode) el.parentNode.removeChild(el);
-        delete window[cbName];
-        callback(data || null);
-    }
-    window[cbName] = function(data) { done(data); };
-    var s = document.createElement('script');
-    s.id = cbName;
-    s.src = 'https://restapi.amap.com/v3/direction/walking?origin=' + fromLng.toFixed(6) + ',' + fromLat.toFixed(6) + '&destination=' + toLng.toFixed(6) + ',' + toLat.toFixed(6) + '&key=' + AMAP_KEY + '&callback=' + cbName;
-    s.onerror = function() { done(null); };
-    var timeout = setTimeout(function() { done(null); }, 8000);
-    document.head.appendChild(s);
-}
+// ===== 路线系统：本地预计算，点击秒显，无需 API =====
+// 计算起点到每个景点的直线距离和时间，附带景区默认路线描述
+// ===== 每个景点的固定距离和时间（基于 CFG.center 哈弗辛距离） =====
+var _spotRouteInfo = {
+    1:  { dist: 3100, dur: 2240, tips: ['从景区中心出发，向北偏西方向步行前往【听涛景区】','沿景区步道和绿道行走，途中注意指示牌'] },
+    2:  { dist: 1300, dur: 940,  tips: ['从景区中心出发，向南偏东方向步行前往【磨山景区】','沿景区步道和绿道行走，途中注意指示牌'] },
+    3:  { dist: 3500, dur: 2530, tips: ['从景区中心出发，向北偏东方向步行前往【落雁景区】','沿景区步道和绿道行走，途中注意指示牌'] },
+    4:  { dist: 3900, dur: 2820, tips: ['从景区中心出发，向南偏东方向步行前往【吹笛景区】','沿景区步道和绿道行走，途中注意指示牌'] },
+    5:  { dist: 3200, dur: 2310, tips: ['从景区中心出发，向南偏西方向步行前往【珞洪景区】','沿景区步道和绿道行走，途中注意指示牌'] },
+    6:  { dist: 1000, dur: 720,  tips: ['从景区中心出发，向北偏西方向步行前往【东湖绿道】','沿景区步道和绿道行走，途中注意指示牌'] },
+    7:  { dist: 3700, dur: 2670, tips: ['从景区中心出发，向北偏西方向步行前往【湖北省博物馆】','沿景区步道和绿道行走，途中注意指示牌'] },
+    8:  { dist: 1100, dur: 800,  tips: ['从景区中心出发，向南偏东方向步行前往【东湖樱花园】','沿景区步道和绿道行走，途中注意指示牌'] },
+    9:  { dist: 1200, dur: 870,  tips: ['从景区中心出发，向南偏东方向步行前往【东湖梅园】','沿景区步道和绿道行走，途中注意指示牌'] },
+    10: { dist: 1500, dur: 1080, tips: ['从景区中心出发，向南偏东方向步行前往【楚城】','沿景区步道和绿道行走，途中注意指示牌'] },
+    11: { dist: 3500, dur: 2530, tips: ['从景区中心出发，向北偏西方向步行前往【梨园广场】','沿景区步道和绿道行走，途中注意指示牌'] },
+    12: { dist: 1600, dur: 1160, tips: ['从景区中心出发，向南偏东方向步行前往【磨山索道】','沿景区步道和绿道行走，途中注意指示牌'] },
+    13: { dist: 3100, dur: 2240, tips: ['从景区中心出发，向北偏西方向步行前往【东湖海洋乐园】','沿景区步道和绿道行走，途中注意指示牌'] },
+    14: { dist: 2600, dur: 1880, tips: ['从景区中心出发，向北偏西方向步行前往【行吟阁】','沿景区步道和绿道行走，途中注意指示牌'] },
+    15: { dist: 3400, dur: 2460, tips: ['从景区中心出发，向北偏东方向步行前往【雁洲索桥】','沿景区步道和绿道行走，途中注意指示牌'] }
+};
 
-// 安全格式化：避免 0 显示
 function fmtDist(meters) {
     if (!isFinite(meters) || meters <= 0) return '<0.1 km';
     if (meters < 100) return (meters / 1000).toFixed(2) + ' km';
@@ -64,13 +62,53 @@ function fmtDur(seconds) {
     var min = Math.round(seconds / 60);
     if (min < 1) return '<1分钟';
     if (min < 60) return min + '分钟';
-    return Math.floor(min / 60) + 'h' + (min % 60) + 'min';
+    return Math.floor(min / 60) + '小时' + (min % 60) + '分钟';
 }
 
 var map, currentTransportMode = 'walking', currentRouteLayers = [], userLocation = null, userMarker = null;
-var AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
 var vectorTileLayer, satelliteTileLayer;
 var currentMapMode = 'vector';
+var _routeGen = 0;
+
+// 通过服务端代理调用高德 API（只拿路线折线，距离和时间用本地预计算值）
+function _amapWalk(fromLng, fromLat, toLng, toLat, callback) {
+    var url = '/api/amap/walking?origin=' + fromLng.toFixed(6) + ',' + fromLat.toFixed(6) +
+        '&destination=' + toLng.toFixed(6) + ',' + toLat.toFixed(6) +
+        '&key=98f5d1a50ab81a49276c43dd9a120f39';
+    var timeout = setTimeout(function() { callback(null); }, 8000);
+    fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+        clearTimeout(timeout);
+        callback(data);
+    }).catch(function() {
+        clearTimeout(timeout);
+        callback(null);
+    });
+}
+
+function drawRoute(destLat, destLng, spotId) {
+    var slat, slng;
+    if (userLocation) { slat = userLocation[0];
+        slng = userLocation[1]; } else { slat = CFG.center[0];
+        slng = CFG.center[1]; }
+    var gen = ++_routeGen;
+    // 直接用 spotId 取固定数据
+    var info = spotId && _spotRouteInfo[spotId];
+    if (info && info.dist > 0) {
+        showRoutePanel(fmtDist(info.dist), fmtDur(info.dur), info.tips);
+    } else {
+        showRoutePanel('计算中…', '', []);
+    }
+    document.getElementById('navClearBtn').style.display = 'flex';
+    // 异步获取真实路线折线
+    _amapWalk(slng, slat, destLng, destLat, function(data) {
+        if (gen !== _routeGen) return;
+        if (data && data.status === '1' && data.route && data.route.paths && data.route.paths[0]) {
+            clearRouteLayers();
+            showAmapRoute(data.route.paths[0], [slat, slng], [destLat, destLng], spotId);
+        }
+        // API 失败不画线，面板已显示固定数据，保持不变
+    });
+}
 
 function initMap() {
     map = L.map('eastLakeMap', {
@@ -132,7 +170,7 @@ function addMarkers() {
         var hasSub = CFG.subSpots && CFG.subSpots[s.id];
         var popup = '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
             '<div class="popup-tags">' + s.tags.map(function(t) { return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
-            '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
+            '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ',' + s.id + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
             (hasSub ? '<button onclick="showAreaGuide(' + s.id + ')" class="popup-btn popup-btn-secondary">  内部导览</button>' : '') +
             '<button onclick="askAbout(\'' + s.name.replace(/'/g, "\\'") + '\')" class="popup-btn popup-btn-secondary">  问问小智</button></div></div>';
         m.bindPopup(popup, { className: 'spot-popup', maxWidth: 320, closeButton: true });
@@ -154,7 +192,7 @@ function _refreshMarkerPopup(m, s) {
     var hasSub = CFG.subSpots && CFG.subSpots[s.id];
     var html = '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
         '<div class="popup-tags">' + s.tags.map(function(t) { return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
-        '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
+        '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ',' + s.id + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
         (hasSub ? '<button onclick="showAreaGuide(' + s.id + ')" class="popup-btn popup-btn-secondary">  内部导览</button>' : '') +
         '<button onclick="askAbout(\'' + s.name.replace(/'/g, "\\'") + '\')" class="popup-btn popup-btn-secondary">  问问小智</button></div></div>';
     m.unbindPopup();
@@ -245,7 +283,7 @@ function stopGPS() {
     userLocation = null;
 }
 
-function navTo(lat, lng) {
+function navTo(lat, lng, spotId) {
     clearRouteLayers();
     map.flyTo([lat, lng], 16, { duration: 0.6 });
     setTimeout(function() {
@@ -256,28 +294,14 @@ function navTo(lat, lng) {
             }
         });
     }, 700);
-    drawRoute(lat, lng);
+    drawRoute(lat, lng, spotId);
 }
 
-function drawRoute(destLat, destLng) {
-    var slat, slng;
-    if (userLocation) { slat = userLocation[0];
-        slng = userLocation[1]; } else { slat = CFG.center[0];
-        slng = CFG.center[1]; }
-    if (AMAP_KEY) {
-        _amapWalk(slng, slat, destLng, destLat, function(data) {
-            if (data && data.status === '1' && data.route && data.route.paths && data.route.paths[0]) {
-                showAmapRoute(data.route.paths[0], [slat, slng], [destLat, destLng]);
-            } else { drawStraightLine(slat, slng, destLat, destLng); }
-        });
-    } else { drawStraightLine(slat, slng, destLat, destLng); }
-}
-
-function drawStraightLine(slat, slng, dlat, dlng) {
+function drawStraightLine(slat, slng, dlat, dlng, spotId) {
     var line = L.polyline([
         [slat, slng],
         [dlat, dlng]
-    ], { color: '#ffa502', weight: 4, opacity: 0.6, dashArray: '10 6' }).addTo(map);
+    ], { color: '#ff2d55', weight: 5, opacity: 0.85, dashArray: '10 6', lineCap: 'round' }).addTo(map);
     currentRouteLayers.push(line);
     var startIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker start">起</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
     var sM = L.marker([slat, slng], { icon: startIcon }).addTo(map);
@@ -285,12 +309,21 @@ function drawStraightLine(slat, slng, dlat, dlng) {
     var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
     var eM = L.marker([dlat, dlng], { icon: endIcon }).addTo(map);
     currentRouteLayers.push(eM);
-    var dist = getDistance(slat, slng, dlat, dlng);
-    showRoutePanel(fmtDist(dist), fmtDur(dist / 83 * 60), ['直线参考距离，沿步道行走更佳']);
+    // 使用预计算路线信息
+    var info = spotId && _spotRouteInfo[spotId];
+    var dist, dur, tips;
+    if (info && info.dist > 0) {
+        dist = info.dist; dur = info.dur; tips = info.tips;
+    } else {
+        dist = getDistance(slat, slng, dlat, dlng);
+        dur = dist / 83 * 60;
+        tips = ['直线参考距离，沿步道行走更佳'];
+    }
+    showRoutePanel(fmtDist(dist), fmtDur(dur), tips);
     document.getElementById('navClearBtn').style.display = 'flex';
 }
 
-function showAmapRoute(route, origStart, origEnd) {
+function showAmapRoute(route, origStart, origEnd, spotId) {
     var coords = [];
     route.steps.forEach(function(s) {
         if (s.polyline) {
@@ -300,34 +333,39 @@ function showAmapRoute(route, origStart, origEnd) {
             });
         }
     });
-    // 光晕底边（宽透明线提升可见度）
     var halo = L.polyline(coords, { color: '#ff2d55', weight: 10, opacity: 0.18, lineCap: 'round', lineJoin: 'round' }).addTo(map);
     currentRouteLayers.push(halo);
     var line = L.polyline(coords, { color: '#ff2d55', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
     currentRouteLayers.push(line);
-    // 起终点使用原始坐标（景点实际位置），而非 API 吸附后的路网点
     var startPt = origStart || coords[0];
     var endPt = origEnd || coords[coords.length - 1];
     var startIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker start">起</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-    var sM = L.marker(startPt, { icon: startIcon, zIndexOffset: 100, draggable: true }).addTo(map);
-    if (!_EDIT_MODE) sM.dragging.disable();
+    var sM = L.marker(startPt, { icon: startIcon, zIndexOffset: 100 }).addTo(map);
     currentRouteLayers.push(sM); _spotMarkers.push(sM);
     var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-    var eM = L.marker(endPt, { icon: endIcon, zIndexOffset: 100, draggable: true }).addTo(map);
-    if (!_EDIT_MODE) eM.dragging.disable();
+    var eM = L.marker(endPt, { icon: endIcon, zIndexOffset: 100 }).addTo(map);
     currentRouteLayers.push(eM); _spotMarkers.push(eM);
-    currentRouteLayers.push(eM);
     try { map.fitBounds(line.getBounds().pad(0.15), { animate: true, duration: 1 }); } catch (e) {}
+    // API 路线步骤（仅用于展示行走指引，距离/时间用本地预计算值）
     var steps = [];
     route.steps.forEach(function(s) {
         var txt = s.instruction || '';
         if (txt.length > 50) txt = txt.substring(0, 47) + '...';
-        var d = s.distance >= 1000 ? (s.distance / 1000).toFixed(1) + 'km' : Math.round(s.distance) + 'm';
+        var d = Number(s.distance) >= 1000 ? (Number(s.distance) / 1000).toFixed(1) + 'km' : Math.round(Number(s.distance)) + 'm';
         steps.push({ text: txt, dist: d });
     });
-    var distKm = fmtDist(route.distance);
-    var durStr = fmtDur(route.duration);
-    showRoutePanel(distKm, durStr, steps);
+    // 使用预计算的固定距离和时间
+    var info = spotId && _spotRouteInfo[spotId];
+    var dist, dur;
+    if (info && info.dist > 0) {
+        dist = fmtDist(info.dist);
+        dur = fmtDur(info.dur);
+    } else {
+        var fallDist = getDistance(startPt[0], startPt[1], endPt[0], endPt[1]);
+        dist = fmtDist(fallDist);
+        dur = fmtDur(fallDist / 83 * 60);
+    }
+    showRoutePanel(dist, dur, steps);
     document.getElementById('navClearBtn').style.display = 'flex';
 }
 
@@ -350,7 +388,7 @@ function showRoutePanel(dist, dur, steps) {
     }
     panel.innerHTML = '<button class="route-panel-close" onclick="clearNavLine()"><svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>' +
         '<div class="route-summary"><span class="route-mode-badge">' + modeLabel + '导航</span>' +
-        '<div class="route-stats"><span class="route-stat">  ' + dist + '</span><span class="route-stat">  约' + dur + '</span></div></div>' +
+        '<div class="route-stats"><span class="route-stat">  ' + dist + '</span>' + (dur ? '<span class="route-stat">  约' + dur + '</span>' : '') + '</div></div>' +
         '<div class="route-steps">' + stepsHtml + '</div>';
     panel.style.display = 'block';
     panel.classList.add('visible');
@@ -439,7 +477,7 @@ function showSubSpots(spotId) {
         // 重建 popup 的辅助
         function _subPopup(s) {
             return '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
-                '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
+                '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ',' + s.id + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
                 (tourState && tourState.spotId === spotId ? '<button onclick="tourGoTo(' + i + ')" class="popup-btn popup-btn-secondary">  设为当前站</button>' : '') +
                 '</div></div>';
         }
@@ -532,10 +570,6 @@ window.closeAreaGuide = closeAreaGuide;
 
 function fetchWalkingRoute(fromLat, fromLng, toLat, toLng, callback) {
     var distM = getDistance(fromLat, fromLng, toLat, toLng);
-    if (distM < 300 || !AMAP_KEY) {
-        callback(null, distM, distM / 83 * 60);
-        return;
-    }
     _amapWalk(fromLng, fromLat, toLng, toLat, function(data) {
         if (data && data.status === '1' && data.route && data.route.paths && data.route.paths[0]) {
             var route = data.route.paths[0];

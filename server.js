@@ -3,6 +3,7 @@ var https = require('https');
 var fs = require('fs');
 var path = require('path');
 var url = require('url');
+var zlib = require('zlib');
 
 var PORT = 3000;
 
@@ -19,6 +20,34 @@ var MIME = {
 
 var server = http.createServer(function(req, res) {
   var parsed = url.parse(req.url, true);
+
+  // ===== Amap API 代理：绕过 CORS / JSONP 限制 =====
+  if (parsed.pathname === '/api/amap/walking') {
+    var amapUrl = 'https://restapi.amap.com/v3/direction/walking?origin=' + parsed.query.origin +
+      '&destination=' + parsed.query.destination + '&key=' + (parsed.query.key || '');
+    https.get(amapUrl, function(proxyRes) {
+      var chunks = [];
+      var encoding = proxyRes.headers['content-encoding'];
+      var stream = proxyRes;
+      if (encoding === 'gzip') stream = proxyRes.pipe(zlib.createGunzip());
+      else if (encoding === 'deflate') stream = proxyRes.pipe(zlib.createInflate());
+      stream.on('data', function(c) { chunks.push(c); });
+      stream.on('end', function() {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+        res.end(Buffer.concat(chunks));
+      });
+      stream.on('error', function(err) {
+        console.error('[Amap Proxy] Decompress error:', err.message);
+        res.writeHead(502, { 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ status: '0', info: 'DECOMPRESS_ERROR' }));
+      });
+    }).on('error', function(err) {
+      console.error('[Amap Proxy] Error:', err.message);
+      res.writeHead(502, { 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ status: '0', info: 'PROXY_ERROR' }));
+    });
+    return;
+  }
 
   // ===== TTS 代理：转发到火山引擎 =====
   if (parsed.pathname === '/api/tts' && req.method === 'POST') {
