@@ -1,292 +1,166 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+    --accent: #4facfe;
+    --accent2: #00f2fe;
 }
 
 body {
-    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    overflow: hidden;
-    height: 100vh;
-    background: #0a1628;
+    font-family: 'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;
+    background: #060e1a;
+    color: #e8edf2;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+#starCanvas {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    z-index: 0; pointer-events: none;
 }
 
 .landing-container {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #0a1628 0%, #0d2137 30%, #0f2b4a 60%, #0a1628 100%);
-    overflow: hidden;
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    min-height: 100vh;
 }
 
-.particles {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+/* ---- Top Bar ---- */
+.top-bar {
+    display: flex; align-items: center;
+    padding: 0 1.5rem; height: 56px;
+    background: rgba(6,14,26,0.88);
+    border-bottom: 1px solid rgba(79,172,254,0.12);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    flex-shrink: 0;
 }
-
-.particle {
-    position: absolute;
-    background: rgba(79, 172, 254, 0.6);
-    border-radius: 50%;
-    animation: floatUp linear infinite;
+.brand {
+    display: flex; align-items: center; gap: 0.5rem;
 }
-
-@keyframes floatUp {
-    0% {
-        transform: translateY(0) translateX(0) scale(1);
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 0.6;
-    }
-    100% {
-        transform: translateY(-100vh) translateX(60px) scale(0);
-        opacity: 0;
-    }
+.brand svg {
+    filter: drop-shadow(0 0 8px rgba(79,172,254,0.3));
 }
-
-.hero-content {
-    position: relative;
-    z-index: 10;
-    text-align: center;
-    padding: 2rem;
-    max-width: 700px;
-}
-
-.logo-icon {
-    margin-bottom: 2rem;
-    animation: logoFloat 3s ease-in-out infinite;
-}
-
-@keyframes logoFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-
-.logo-icon svg {
-    filter: drop-shadow(0 0 30px rgba(79, 172, 254, 0.5));
-}
-
-.main-title {
-    margin-bottom: 1.5rem;
-}
-
-.title-line {
-    display: block;
-    font-family: 'Noto Serif SC', 'SimSun', 'STSong', serif;
-    font-size: 3.8rem;
-    font-weight: 900;
-    color: #fff;
-    letter-spacing: 0.15em;
-    text-shadow: 0 0 40px rgba(79, 172, 254, 0.4);
-    animation: titleIn 1s ease-out;
-}
-
-.title-sub {
-    display: block;
-    font-size: 1.4rem;
-    font-weight: 300;
-    color: rgba(255, 255, 255, 0.7);
-    letter-spacing: 0.3em;
-    margin-top: 0.5rem;
-    animation: titleIn 1.2s ease-out;
-}
-
-@keyframes titleIn {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.hero-desc {
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 1rem;
-    line-height: 1.8;
-    margin-bottom: 2rem;
-    animation: titleIn 1.4s ease-out;
-}
-
-.area-cards {
-    display: flex;
-    justify-content: center;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-    animation: titleIn 1.6s ease-out;
-}
-
-.area-card {
-    width: 200px;
-    padding: 1.5rem 1rem;
-    background: rgba(79, 172, 254, 0.06);
-    border: 1px solid rgba(79, 172, 254, 0.15);
-    border-radius: 16px;
-    cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    text-align: center;
-    backdrop-filter: blur(10px);
-}
-
-.area-card:hover {
-    background: rgba(79, 172, 254, 0.12);
-    border-color: rgba(79, 172, 254, 0.4);
-    transform: translateY(-6px);
-    box-shadow: 0 12px 40px rgba(79, 172, 254, 0.25);
-}
-
-.card-icon {
-    font-size: 2.5rem;
-    margin-bottom: 0.6rem;
-}
-
-.area-card h3 {
-    font-family: 'Noto Serif SC', serif;
-    font-size: 1.1rem;
-    color: #fff;
-    margin-bottom: 0.4rem;
+.brand-name {
+    font-family: 'Noto Serif SC','STSong','SimSun',serif;
+    font-size: 1.1rem; font-weight: 700;
     letter-spacing: 0.05em;
 }
 
-.area-card p {
-    font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.45);
-    line-height: 1.6;
-    margin-bottom: 0.8rem;
+/* ---- Main Content ---- */
+.main-content {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem;
+    text-align: center;
 }
 
-.card-enter {
-    font-size: 0.75rem;
-    color: #4facfe;
-    font-weight: 500;
-    opacity: 0;
-    transition: opacity 0.3s;
+.main-title {
+    font-family: 'Noto Serif SC','STSong','SimSun',serif;
+    font-size: 3.6rem; font-weight: 900;
+    color: #fff; letter-spacing: 0.12em;
+    text-shadow: 0 0 30px rgba(79,172,254,0.4), 0 0 60px rgba(0,242,254,0.2);
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.8s ease-out;
 }
-
-.area-card:hover .card-enter {
-    opacity: 1;
-}
-
-.stats-row {
-    display: flex;
-    justify-content: center;
-    gap: 3rem;
+.main-sub {
+    font-size: 1.2rem; font-weight: 300;
+    color: rgba(180,220,255,0.7);
+    letter-spacing: 0.2em;
     margin-bottom: 3rem;
-    animation: titleIn 1.6s ease-out;
+    animation: fadeUp 1s ease-out;
+    text-shadow: 0 0 10px rgba(79,172,254,0.25);
 }
 
-.stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
 }
 
-.stat-num {
-    font-size: 2rem;
-    font-weight: 700;
-    color: #4facfe;
-    text-shadow: 0 0 20px rgba(79, 172, 254, 0.6);
+/* ---- Cards ---- */
+.area-cards {
+    display: flex; justify-content: center;
+    gap: 1.5rem;
+    animation: fadeUp 1.2s ease-out;
 }
 
-.stat-label {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.5);
-    margin-top: 0.25rem;
-}
-
-.enter-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 1rem 3rem;
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #fff;
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    border: none;
-    border-radius: 50px;
+.area-card {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0.6rem;
+    width: 220px;
+    padding: 2rem 1.2rem 1.5rem;
+    background: rgba(8,20,38,0.75);
+    border: 1px solid rgba(79,172,254,0.18);
+    border-radius: 18px;
+    text-decoration: none; color: inherit;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
     cursor: pointer;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: titleIn 1.8s ease-out;
-    box-shadow: 0 4px 30px rgba(79, 172, 254, 0.4);
+    position: relative; overflow: hidden;
+}
+.area-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 15%, rgba(79,172,254,0.1) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+}
+.area-card:hover {
+    background: rgba(10,28,50,0.88);
+    border-color: rgba(0,242,254,0.4);
+    transform: translateY(-8px);
+    box-shadow: 0 0 35px rgba(79,172,254,0.15), 0 8px 30px rgba(0,0,0,0.4);
+}
+.area-card:hover::before { opacity: 1; }
+.area-card:hover .card-btn { background: linear-gradient(135deg,#4facfe,#00c6ff); }
+
+.card-icon { font-size: 2.8rem; line-height: 1; }
+.area-card h3 {
+    font-family: 'Noto Serif SC','STSong','SimSun',serif;
+    font-size: 1.15rem; color: #fff; letter-spacing: 0.04em;
+}
+.area-card p {
+    font-size: 0.78rem; color: rgba(200,215,230,0.6);
+    line-height: 1.5;
 }
 
-.enter-btn:hover {
-    transform: translateY(-3px) scale(1.05);
-    box-shadow: 0 8px 40px rgba(79, 172, 254, 0.6);
+.card-btn {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 2rem;
+    font-size: 0.85rem; font-weight: 600;
+    color: #fff;
+    background: rgba(79,172,254,0.2);
+    border: 1px solid rgba(79,172,254,0.3);
+    border-radius: 24px;
+    transition: all 0.3s;
 }
 
-.enter-btn:active {
-    transform: translateY(0) scale(0.98);
+/* ---- Footer ---- */
+.landing-footer {
+    padding: 1.5rem; text-align: center;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    flex-shrink: 0;
 }
 
-.btn-icon {
-    font-size: 1.3rem;
-    transition: transform 0.3s;
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .main-title { font-size: 2.6rem; }
+    .main-sub { font-size: 1rem; margin-bottom: 2rem; }
+    .area-cards { flex-direction: column; align-items: center; gap: 1rem; }
+    .area-card { width: 100%; max-width: 340px; flex-direction: row; text-align: left; gap: 1rem; padding: 1.2rem; }
+    .area-card .card-icon { font-size: 2.2rem; }
+    .area-card .card-btn { margin-top: 0; margin-left: auto; padding: 0.4rem 1.2rem; font-size: 0.75rem; }
+    .area-card p { display: none; }
 }
 
-.enter-btn:hover .btn-icon {
-    transform: translateX(5px);
-}
-
-.btn-ripple {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
-    transform: translate(-50%, -50%);
-    animation: ripple 2s ease-out infinite;
-}
-
-@keyframes ripple {
-    0% {
-        width: 0;
-        height: 0;
-        opacity: 0.5;
-    }
-    100% {
-        width: 400px;
-        height: 400px;
-        opacity: 0;
-    }
-}
-
-.footer-note {
-    margin-top: 3rem;
-    color: rgba(255, 255, 255, 0.25);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    animation: titleIn 2s ease-out;
-}
-
-@media (max-width: 600px) {
-    .title-line {
-        font-size: 2.5rem;
-    }
-    .title-sub {
-        font-size: 1rem;
-    }
-    .stats-row {
-        gap: 1.5rem;
-    }
-    .enter-btn {
-        padding: 0.8rem 2rem;
-        font-size: 1rem;
-    }
+@media (max-width: 480px) {
+    .top-bar { padding: 0 1rem; height: 48px; }
+    .brand-name { font-size: 1rem; }
+    .brand svg { width: 26px; height: 26px; }
+    .main-content { padding: 1.5rem 1rem; }
+    .main-title { font-size: 2rem; letter-spacing: 0.08em; }
+    .main-sub { font-size: 0.85rem; letter-spacing: 0.12em; margin-bottom: 1.5rem; }
+    .area-card { max-width: 300px; padding: 1rem; }
 }

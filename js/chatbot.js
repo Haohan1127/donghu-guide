@@ -121,11 +121,7 @@ function formatMsg(text) {
             result += '<br>';
             continue;
         }
-        if (/^[a-zA-Z0-9\u4e00-\u9fff]+[．、。]/.test(line) || line.indexOf('  ') === 0) {
-            result += line + '<br>';
-        } else {
-            result += line + '<br>';
-        }
+        result += line + '<br>';
     }
     return result;
 }
@@ -147,33 +143,78 @@ function addMessage(text, type) {
     return msgDiv;
 }
 
+function updateBotMessage(msgDiv, text) {
+    var bubble = msgDiv.querySelector('.msg-bubble');
+    if (bubble) {
+        bubble.innerHTML = formatMsg(text);
+    }
+    var container = document.getElementById('chatMessages');
+    container.scrollTop = container.scrollHeight;
+}
+
+// ----- LLM 集成 -----
+
 function handleSend() {
     var input = document.getElementById('chatInput');
     var text = input.value.trim();
     if (!text) return;
+
     addMessage(text, 'user');
     input.value = '';
-    var typing = document.createElement('div');
-    typing.className = 'msg bot-msg';
-    typing.id = 'typingIndicator';
-    typing.innerHTML = '<div class="msg-avatar">🤖</div><div class="msg-bubble" style="display:flex;gap:4px;padding:0.6rem 1rem;"><span class="typing-dot" style="animation:typingBounce 0.6s infinite 0s">●</span><span class="typing-dot" style="animation:typingBounce 0.6s infinite 0.15s">●</span><span class="typing-dot" style="animation:typingBounce 0.6s infinite 0.3s">●</span></div>';
-    document.getElementById('chatMessages').appendChild(typing);
-    document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
-    var styleId = 'typingKeyframes';
-    if (!document.getElementById(styleId)) {
-        var style = document.createElement('style');
-        style.id = styleId;
-        style.textContent = '@keyframes typingBounce { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-4px)} }';
-        document.head.appendChild(style);
+
+    // LLM 优先
+    if (typeof LLM !== 'undefined' && LLM.isAvailable && LLM.isAvailable()) {
+        handleSendWithLLM(text);
+    } else {
+        handleSendWithFallback(text);
     }
+}
+
+function handleSendWithLLM(text) {
+    var thinkingEl = addMessage('🤔 思考中…', 'bot');
+    var botMsgDiv = thinkingEl;
+    var fullResponse = '';
+
+    LLM.chat(text, function(chunk, full) {
+        fullResponse = full;
+        updateBotMessage(botMsgDiv, full);
+    }).then(function(response) {
+        fullResponse = response;
+        updateBotMessage(botMsgDiv, fullResponse);
+        if (typeof A11y !== 'undefined') A11y.onBotResponse(fullResponse);
+        // 在语音模式下保存对话记录
+        if (typeof A11y !== 'undefined' && A11y.voiceMode) {
+            A11y.transcript.push({
+                role: 'bot',
+                text: fullResponse,
+                time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+            });
+            if (typeof A11y.saveTranscript === 'function') A11y.saveTranscript();
+        }
+    }).catch(function(err) {
+        updateBotMessage(botMsgDiv, '');
+        botMsgDiv.remove();
+        console.warn('[Chat] LLM 失败，降级到关键词Bot:', err.message);
+        handleSendWithFallback(text);
+    });
+}
+
+function handleSendWithFallback(text) {
+    addMessage('🤔 思考中…', 'bot');
+    var thinkingIdx = document.getElementById('chatMessages').children.length - 1;
+
     setTimeout(function() {
-        var ind = document.getElementById('typingIndicator');
-        if (ind) ind.remove();
+        var msgs = document.getElementById('chatMessages');
+        if (msgs.children[thinkingIdx]) {
+            msgs.children[thinkingIdx].remove();
+        }
         var resp = getBotResponse(text);
         addMessage(resp, 'bot');
         if (typeof A11y !== 'undefined') A11y.onBotResponse(resp);
-    }, 600 + Math.random() * 400);
+    }, 400 + Math.random() * 300);
 }
+
+// ----- 初始化 -----
 
 document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('sendBtn').addEventListener('click', handleSend);

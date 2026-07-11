@@ -71,10 +71,10 @@ function showRouteList() {
     html += '<button class="rp-plan-btn" id="rpPlanBtn" style="margin-top:0.8rem;">  开始规划路线</button></div>';
     html += '<div style="margin-top:1.2rem;"><strong style="font-size:0.9rem;">预设推荐路线</strong></div>';
     RECOMMENDED_ROUTES.forEach(function(r, i) {
-        html += '<div style="margin-top:0.6rem;padding:0.7rem;background:rgba(79,172,254,0.04);border-radius:12px;border-left:3px solid ' + colors[i % 5] + ';">' +
+        html += '<div class="preset-route-card" data-route-idx="' + i + '" style="margin-top:0.6rem;padding:0.7rem;background:rgba(79,172,254,0.04);border-radius:12px;border-left:3px solid ' + colors[i % 5] + ';cursor:pointer;transition:all 0.3s;" onmouseenter="this.style.background=\'rgba(79,172,254,0.12)\'" onmouseleave="this.style.background=\'rgba(79,172,254,0.04)\'">' +
             '<strong style="color:' + colors[i % 5] + ';">' + icons[i % 5] + ' ' + r.name + '</strong>' +
             '<p style="font-size:0.75rem;color:rgba(200,210,220,0.6);margin-top:0.2rem;">' + r.desc + '</p>' +
-            '<div style="display:flex;gap:1rem;margin-top:0.3rem;font-size:0.68rem;color:rgba(200,210,220,0.4);"><span>  ' + r.time + '</span><span>  ' + r.transport + '</span></div></div>';
+            '<div style="display:flex;gap:1rem;margin-top:0.3rem;font-size:0.68rem;color:rgba(200,210,220,0.4);"><span>  ' + r.time + '</span><span>  ' + r.transport + '</span><span style="color:#4facfe;font-size:0.7rem;">点击导航</span></div></div>';
     });
     html += '</div></div>';
     msgs.innerHTML = html;
@@ -110,4 +110,61 @@ function showRouteList() {
             waypoints.forEach(function(wp) { navTo(wp[0], wp[1]); });
         }
     });
+
+    // 预设路线点击：模糊匹配景点名 → 多段导航
+    document.querySelectorAll('.preset-route-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            var idx = parseInt(this.getAttribute('data-route-idx'));
+            var route = RECOMMENDED_ROUTES[idx];
+            if (!route) return;
+            var waypoints = matchRouteToSpots(route.desc);
+            if (waypoints.length >= 2) {
+                if (typeof navMulti === 'function') navMulti(waypoints);
+                else waypoints.forEach(function(wp) { navTo(wp[0], wp[1]); });
+            } else if (waypoints.length === 1) {
+                navTo(waypoints[0][0], waypoints[0][1]);
+            }
+        });
+    });
+}
+
+// 模糊匹配路线描述中的景点名 → 坐标数组
+function matchRouteToSpots(desc) {
+    var segments = desc.split('→');
+    var waypoints = [];
+    var spotIntro = window.spotIntro || {};
+
+    segments.forEach(function(seg) {
+        var name = seg.trim();
+        name = name.replace(/骑行|全程约\d+km|约\d+km|站下车|出发/gi, '').trim();
+        if (!name) return;
+
+        // 精确匹配
+        var match = SCENIC_SPOTS.find(function(s) { return s.name === name; });
+        if (match) { waypoints.push([match.lat, match.lng]); return; }
+
+        // 包含匹配
+        match = SCENIC_SPOTS.find(function(s) {
+            return s.name.indexOf(name) >= 0 || name.indexOf(s.name) >= 0;
+        });
+        if (match) { waypoints.push([match.lat, match.lng]); return; }
+
+        // 别名匹配
+        for (var id in spotIntro) {
+            var info = spotIntro[id];
+            if (info && info.aliases && info.aliases.some(function(a) {
+                return name.indexOf(a) >= 0 || a.indexOf(name) >= 0;
+            })) {
+                var spot = SCENIC_SPOTS.find(function(s) { return s.id === parseInt(id); });
+                if (spot) { waypoints.push([spot.lat, spot.lng]); return; }
+            }
+        }
+
+        // 前2字模糊匹配
+        var short = name.substring(0, 2);
+        match = SCENIC_SPOTS.find(function(s) { return s.name.indexOf(short) >= 0; });
+        if (match) { waypoints.push([match.lat, match.lng]); return; }
+    });
+
+    return waypoints;
 }

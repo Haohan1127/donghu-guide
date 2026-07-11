@@ -3,90 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智慧景区导览机器人</title>
+    <title>智慧景区导览</title>
     <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
+    <canvas id="starCanvas"></canvas>
+
     <div class="landing-container">
-        <div class="particles" id="particles"></div>
-        <div class="hero-content">
-            <div class="logo-icon">
-                <svg viewBox="0 0 120 120" width="100" height="100">
+        <header class="top-bar">
+            <div class="brand">
+                <svg viewBox="0 0 40 40" width="32" height="32">
                     <defs>
-                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#4facfe"/>
                             <stop offset="100%" stop-color="#00f2fe"/>
                         </linearGradient>
-                        <linearGradient id="goldGradLg" x1="0%" y1="100%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#f0c060"/>
-                            <stop offset="100%" stop-color="#f59e0b"/>
-                        </linearGradient>
-                        <filter id="glow">
-                            <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
                     </defs>
-                    <circle cx="60" cy="50" r="42" fill="none" stroke="url(#logoGrad)" stroke-width="1.2" opacity="0.25"/>
-                    <circle cx="60" cy="50" r="38" fill="none" stroke="url(#logoGrad)" stroke-width="0.8" opacity="0.15" stroke-dasharray="3 5"/>
-                    <circle cx="60" cy="50" r="32" fill="none" stroke="url(#logoGrad)" stroke-width="0.6" opacity="0.10" stroke-dasharray="2 6"/>
-
-                    <path d="M39 56 L50 40 L60 60 L70 40 L81 56" fill="none" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
-                        <animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/>
-                    </path>
-                    <path d="M46 52 L55 40 L60 52" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
-                    <path d="M65 52 L70 40 L74 52" fill="none" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
-
-                    <line x1="60" y1="62" x2="60" y2="28" stroke="url(#logoGrad)" stroke-width="0.8" opacity="0.3"/>
-                    <line x1="33" y1="50" x2="87" y2="50" stroke="url(#logoGrad)" stroke-width="0.8" opacity="0.3"/>
-
-                    <circle cx="60" cy="50" r="6" fill="none" stroke="url(#goldGradLg)" stroke-width="1.5" opacity="0.8"/>
-                    <circle cx="60" cy="50" r="2.5" fill="url(#goldGradLg)" opacity="0.95"/>
-
-                    <circle cx="60" cy="28" r="2.5" fill="url(#logoGrad)" opacity="0.4"/>
-                    <circle cx="60" cy="72" r="2.5" fill="url(#logoGrad)" opacity="0.2"/>
-                    <circle cx="33" cy="50" r="2.5" fill="url(#logoGrad)" opacity="0.2"/>
-                    <circle cx="87" cy="50" r="2.5" fill="url(#logoGrad)" opacity="0.2"/>
+                    <circle cx="20" cy="20" r="18" fill="none" stroke="url(#hdrGrad)" stroke-width="0.8" opacity="0.3"/>
+                    <circle cx="20" cy="20" r="14" fill="none" stroke="url(#hdrGrad)" stroke-width="0.5" opacity="0.2"/>
+                    <path d="M20 6 L16 16 L20 22 L24 16 Z" fill="url(#hdrGrad)" opacity="0.85"/>
+                    <path d="M20 34 L16 24 L20 18 L24 24 Z" fill="url(#hdrGrad)" opacity="0.35"/>
+                    <line x1="20" y1="22" x2="20" y2="18" stroke="white" stroke-width="0.8" opacity="0.6"/>
                 </svg>
+                <span class="brand-name">山水智游</span>
             </div>
-            <h1 class="main-title">
-                <span class="title-line">智慧景区导览</span>
-                <span class="title-sub">AI 智慧导览 · 山水之间 尽在指尖</span>
-            </h1>
+        </header>
+
+        <main class="main-content">
+            <h1 class="main-title">智慧景区导览</h1>
+            <p class="main-sub">AI 智慧导览 · 山水之间 尽在指尖</p>
+
             <div class="area-cards">
-                <div class="area-card" onclick="location.href='guide.html?area=donghu'">
+                <a class="area-card" href="guide.html?area=donghu">
                     <div class="card-icon">🌊</div>
                     <h3>武汉东湖</h3>
-                    <p>中国最大城中湖<br>5A级 · 88km²水域</p>
-                    <span class="card-enter">进入导览 →</span>
-                </div>
-                <div class="area-card" onclick="location.href='guide.html?area=xihu'">
+                    <p>中国最大城中湖，88km²水域，5A级景区</p>
+                    <span class="card-btn">进入导览</span>
+                </a>
+                <a class="area-card" href="guide.html?area=xihu">
                     <div class="card-icon">🏞️</div>
                     <h3>杭州西湖</h3>
-                    <p>世界文化遗产<br>5A级 · 十大胜景</p>
-                    <span class="card-enter">进入导览 →</span>
-                </div>
-                <div class="area-card" onclick="location.href='guide.html?area=huanghelou'">
+                    <p>世界文化遗产，西湖十景，5A级景区</p>
+                    <span class="card-btn">进入导览</span>
+                </a>
+                <a class="area-card" href="guide.html?area=huanghelou">
                     <div class="card-icon">🏯</div>
                     <h3>武汉黄鹤楼</h3>
-                    <p>天下江山第一楼<br>5A级 · 千年名楼</p>
-                    <span class="card-enter">进入导览 →</span>
-                </div>
+                    <p>天下江山第一楼，千年名楼，5A级景区</p>
+                    <span class="card-btn">进入导览</span>
+                </a>
             </div>
-            <p class="footer-note">2026 软件杯 · A5 景区导览机器人</p>
-        </div>
+        </main>
+
+        <footer class="landing-footer">
+            <p>2026 软件杯 · A5 景区导览机器人</p>
+        </footer>
     </div>
+
     <script>
-        var c = document.getElementById('particles');
-        for (var i = 0; i < 50; i++) {
-            var p = document.createElement('div');
-            p.className = 'particle';
-            p.style.left = Math.random() * 100 + '%';
-            p.style.top = Math.random() * 100 + '%';
-            p.style.animationDelay = Math.random() * 8 + 's';
-            p.style.animationDuration = (8 + Math.random() * 12) + 's';
-            p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
-            c.appendChild(p);
+(function(){
+    var c = document.getElementById('starCanvas');
+    var ctx = c.getContext('2d');
+    var W, H, stars = [], sats = [], time = 0;
+    var resizeTO = null;
+
+    function resize() {
+        W = c.width = window.innerWidth;
+        H = c.height = window.innerHeight;
+        initStars();
+        initSats();
+    }
+
+    function throttleResize() {
+        if (resizeTO) clearTimeout(resizeTO);
+        resizeTO = setTimeout(resize, 150);
+    }
+
+    function initStars() {
+        stars = [];
+        for (var i = 0; i < 120; i++) {
+            stars.push({
+                x: Math.random() * W, y: Math.random() * H,
+                r: Math.random() * 1.5 + 0.3,
+                twinkle: Math.random() * Math.PI * 2,
+                speed: Math.random() * 0.012 + 0.004
+            });
         }
+    }
+
+    function initSats() {
+        sats = [];
+        var cx = W / 2, cy = H / 2;
+        var orbits = [
+            { rx: W * 0.4, ry: H * 0.28, angle: 0.15, speed: 0.0004, count: 2 },
+            { rx: W * 0.44, ry: H * 0.2, angle: 0.45, speed: 0.0005, count: 2 },
+            { rx: W * 0.36, ry: H * 0.32, angle: -0.25, speed: 0.0003, count: 2 }
+        ];
+        orbits.forEach(function(o) {
+            for (var i = 0; i < o.count; i++) {
+                sats.push({
+                    orbit: o,
+                    phase: (Math.PI * 2 / o.count) * i,
+                    cx: cx, cy: cy,
+                    glow: Math.random() * 0.3 + 0.7
+                });
+            }
+        });
+    }
+
+    function drawStar(s) {
+        var alpha = 0.4 + Math.sin(s.twinkle + time * s.speed * 40) * 0.3;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(180,210,255,' + alpha + ')';
+        ctx.fill();
+    }
+
+    function satPos(sat) {
+        var o = sat.orbit;
+        var a = time * o.speed + sat.phase;
+        var x = sat.cx + Math.cos(a) * o.rx * Math.cos(o.angle) - Math.sin(a) * o.ry * Math.sin(o.angle);
+        var y = sat.cy + Math.cos(a) * o.rx * Math.sin(o.angle) + Math.sin(a) * o.ry * Math.cos(o.angle);
+        return { x: x, y: y };
+    }
+
+    function drawSats() {
+        var positions = [];
+        sats.forEach(function(sat) { positions.push(satPos(sat)); });
+        for (var i = 0; i < positions.length; i++) {
+            for (var j = i + 1; j < positions.length; j++) {
+                var dx = positions[i].x - positions[j].x;
+                var dy = positions[i].y - positions[j].y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                var maxDist = Math.max(W, H) * 0.5;
+                if (dist < maxDist) {
+                    ctx.beginPath();
+                    ctx.moveTo(positions[i].x, positions[i].y);
+                    ctx.lineTo(positions[j].x, positions[j].y);
+                    ctx.strokeStyle = 'rgba(79,172,254,' + ((1 - dist / maxDist) * 0.2) + ')';
+                    ctx.lineWidth = 0.5;
+                    ctx.setLineDash([4, 8]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+        positions.forEach(function(p, k) {
+            var glow = 0.7 + Math.sin(time * 0.003 + k) * 0.15;
+            var grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 10);
+            grd.addColorStop(0, 'rgba(0,242,254,' + (glow * 0.6) + ')');
+            grd.addColorStop(0.3, 'rgba(79,172,254,' + (glow * 0.3) + ')');
+            grd.addColorStop(1, 'rgba(79,172,254,0)');
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = grd;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(180,230,255,' + glow + ')';
+            ctx.fill();
+        });
+    }
+
+    function drawOrbits() {
+        sats.forEach(function(sat) {
+            var o = sat.orbit;
+            ctx.beginPath();
+            for (var a = 0; a < Math.PI * 2; a += 0.03) {
+                var x = sat.cx + Math.cos(a) * o.rx * Math.cos(o.angle) - Math.sin(a) * o.ry * Math.sin(o.angle);
+                var y = sat.cy + Math.cos(a) * o.rx * Math.sin(o.angle) + Math.sin(a) * o.ry * Math.cos(o.angle);
+                if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = 'rgba(79,172,254,0.05)';
+            ctx.lineWidth = 0.4;
+            ctx.stroke();
+        });
+    }
+
+    function animate() {
+        time++;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#060e1a';
+        ctx.fillRect(0, 0, W, H);
+        stars.forEach(drawStar);
+        drawOrbits();
+        drawSats();
+        requestAnimationFrame(animate);
+    }
+
+    resize();
+    animate();
+    window.addEventListener('resize', throttleResize);
+})();
     </script>
 </body>
 </html>

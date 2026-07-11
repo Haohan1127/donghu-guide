@@ -2,6 +2,9 @@ var AREA = (function() {
     var m = location.search.match(/area=(\w+)/);
     return m && AREA_DATA[m[1]] ? m[1] : 'donghu';
 })();
+var _EDIT_MODE = false; // 由 Ctrl+Shift+E 快捷键切换
+var _spotMarkers = [];
+
 var CFG = AREA_DATA[AREA];
 var SCENIC_SPOTS = CFG.spots;
 var RECOMMENDED_ROUTES = CFG.routes;
@@ -11,6 +14,58 @@ window.scenicSpots = SCENIC_SPOTS;
 window.recommendedRoutes = RECOMMENDED_ROUTES;
 window.spotIntro = CFG.spotIntro || {};
 document.title = CFG.name + ' · 智慧导览';
+
+// GPS 定位转换：浏览器 Geolocation API 返回 WGS-84，需转为 GCJ-02 适配高德瓦片
+// data.js 中所有景点坐标已手工校准为 GCJ-02，无需额外转换
+
+function wgs84ToGcj02(lng, lat) {
+    if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lng, lat];
+    var a = 6378245.0, ee = 0.00669342162296594323, pi = Math.PI;
+    function _tlat(x, y) { var r = -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x)); r += (20*Math.sin(6*x*pi)+20*Math.sin(2*x*pi))*2/3; r += (20*Math.sin(y*pi)+40*Math.sin(y/3*pi))*2/3; r += (160*Math.sin(y/12*pi)+320*Math.sin(y*pi/30))*2/3; return r; }
+    function _tlng(x, y) { var r = 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x)); r += (20*Math.sin(6*x*pi)+20*Math.sin(2*x*pi))*2/3; r += (20*Math.sin(x*pi)+40*Math.sin(x/3*pi))*2/3; r += (150*Math.sin(x/12*pi)+300*Math.sin(x/30*pi))*2/3; return r; }
+    var dLat = _tlat(lng - 105, lat - 35), dLng = _tlng(lng - 105, lat - 35);
+    var r = lat / 180 * pi, m = Math.sin(r); m = 1 - ee * m * m; var s = Math.sqrt(m);
+    dLat = dLat * 180 / ((a * (1 - ee)) / (m * s) * pi);
+    dLng = dLng * 180 / (a / s * Math.cos(r) * pi);
+    return [lng + dLng, lat + dLat];
+}
+
+// JSONP 方式调用高德步行路径规划 API（绕过 file:// 下的 CORS 限制）
+function _amapWalk(fromLng, fromLat, toLng, toLat, callback) {
+    var cbName = '_aw_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    var fired = false;
+    function done(data) {
+        if (fired) return;
+        fired = true;
+        clearTimeout(timeout);
+        var el = document.getElementById(cbName);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        delete window[cbName];
+        callback(data || null);
+    }
+    window[cbName] = function(data) { done(data); };
+    var s = document.createElement('script');
+    s.id = cbName;
+    s.src = 'https://restapi.amap.com/v3/direction/walking?origin=' + fromLng.toFixed(6) + ',' + fromLat.toFixed(6) + '&destination=' + toLng.toFixed(6) + ',' + toLat.toFixed(6) + '&key=' + AMAP_KEY + '&callback=' + cbName;
+    s.onerror = function() { done(null); };
+    var timeout = setTimeout(function() { done(null); }, 8000);
+    document.head.appendChild(s);
+}
+
+// 安全格式化：避免 0 显示
+function fmtDist(meters) {
+    if (!isFinite(meters) || meters <= 0) return '<0.1 km';
+    if (meters < 100) return (meters / 1000).toFixed(2) + ' km';
+    if (meters < 1000) return (meters / 1000).toFixed(1) + ' km';
+    return (meters / 1000).toFixed(1) + ' km';
+}
+function fmtDur(seconds) {
+    if (!isFinite(seconds) || seconds <= 0) return '<1分钟';
+    var min = Math.round(seconds / 60);
+    if (min < 1) return '<1分钟';
+    if (min < 60) return min + '分钟';
+    return Math.floor(min / 60) + 'h' + (min % 60) + 'min';
+}
 
 var map, currentTransportMode = 'walking', currentRouteLayers = [], userLocation = null, userMarker = null;
 var AMAP_KEY = '98f5d1a50ab81a49276c43dd9a120f39'.trim();
@@ -71,7 +126,8 @@ function addMarkers() {
             '<circle cx="' + (size / 2) + '" cy="' + (size / 2 - 3) + '" r="' + (size / 4 - 1) + '" fill="white" opacity="0.95"/>' +
             '<text x="' + (size / 2) + '" y="' + (size / 2 + 2) + '" text-anchor="middle" font-size="' + (size / 3) + '" style="font-family:Segoe UI Emoji,sans-serif">' + s.icon + '</text></svg>';
         var icon = L.divIcon({ className: 'custom-marker', html: svg, iconSize: [size, size + 12], iconAnchor: [size / 2, size + 12], popupAnchor: [0, -(size + 14)] });
-        var m = L.marker([s.lat, s.lng], { icon: icon }).addTo(map);
+        var m = L.marker([s.lat, s.lng], { icon: icon, draggable: true }).addTo(map);
+        m.dragging.disable();
         m.bindTooltip(s.name, { direction: 'top', offset: [0, -(s.type === 'main' ? 52 : 44)], className: 'spot-tooltip', opacity: 0.9 });
         var hasSub = CFG.subSpots && CFG.subSpots[s.id];
         var popup = '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
@@ -81,7 +137,30 @@ function addMarkers() {
             '<button onclick="askAbout(\'' + s.name.replace(/'/g, "\\'") + '\')" class="popup-btn popup-btn-secondary">  问问小智</button></div></div>';
         m.bindPopup(popup, { className: 'spot-popup', maxWidth: 320, closeButton: true });
         m.on('click', function() { map.flyTo([s.lat, s.lng], 16, { duration: 1.2 }); });
+        _spotMarkers.push(m);
+        // 拖拽校准：始终注册，toggleEditMode 控制开关
+        (function(marker, spot) {
+            marker.on('dragend', function(e) {
+                var np = e.target.getLatLng();
+                spot.lat = np.lat;
+                spot.lng = np.lng;
+                _refreshMarkerPopup(marker, spot);
+            });
+        })(m, s);
     });
+}
+
+function _refreshMarkerPopup(m, s) {
+    var hasSub = CFG.subSpots && CFG.subSpots[s.id];
+    var html = '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
+        '<div class="popup-tags">' + s.tags.map(function(t) { return '<span class="popup-tag">#' + t + '</span>'; }).join('') + '</div>' +
+        '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
+        (hasSub ? '<button onclick="showAreaGuide(' + s.id + ')" class="popup-btn popup-btn-secondary">  内部导览</button>' : '') +
+        '<button onclick="askAbout(\'' + s.name.replace(/'/g, "\\'") + '\')" class="popup-btn popup-btn-secondary">  问问小智</button></div></div>';
+    m.unbindPopup();
+    m.bindPopup(html, { className: 'spot-popup', maxWidth: 320, closeButton: true });
+    m.unbindTooltip();
+    m.bindTooltip(s.name, { direction: 'top', offset: [0, -(s.type === 'main' ? 52 : 44)], className: 'spot-tooltip', opacity: 0.9 });
 }
 
 function toggleMapLayer(mode) {
@@ -132,7 +211,7 @@ function toggleGPS() {
     navigator.geolocation.getCurrentPosition(function(pos) {
         updateUserLocation(pos);
         btn.classList.remove('loading');
-        map.setView([pos.coords.latitude, pos.coords.longitude], 16, { animate: true });
+        map.setView(userLocation, 16, { animate: true });
         locationWatchId = navigator.geolocation.watchPosition(updateUserLocation, function() {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
     }, function(err) {
         btn.classList.remove('active');
@@ -145,12 +224,16 @@ function toggleGPS() {
 function updateUserLocation(pos) {
     var lat = pos.coords.latitude,
         lng = pos.coords.longitude;
-    userLocation = [lat, lng];
+    // GPS (WGS-84) → GCJ-02 转换
+    var gcj = wgs84ToGcj02(lng, lat);
+    var gcjLat = gcj[1];
+    var gcjLng = gcj[0];
+    userLocation = [gcjLat, gcjLng];
     if (userMarker) {
-        userMarker.setLatLng([lat, lng]);
+        userMarker.setLatLng([gcjLat, gcjLng]);
     } else {
         var icon = L.divIcon({ className: 'gps-marker', html: '<div class="gps-dot"></div><div class="gps-pulse"></div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-        userMarker = L.marker([lat, lng], { icon: icon, zIndexOffset: 999 }).addTo(map);
+        userMarker = L.marker([gcjLat, gcjLng], { icon: icon, zIndexOffset: 999 }).addTo(map);
     }
 }
 
@@ -179,16 +262,14 @@ function navTo(lat, lng) {
 function drawRoute(destLat, destLng) {
     var slat, slng;
     if (userLocation) { slat = userLocation[0];
-        slng = userLocation[1]; } else { var c = map.getCenter();
-        slat = c.lat;
-        slng = c.lng; }
+        slng = userLocation[1]; } else { slat = CFG.center[0];
+        slng = CFG.center[1]; }
     if (AMAP_KEY) {
-        var url = 'https://restapi.amap.com/v3/direction/walking?origin=' + slng.toFixed(6) + ',' + slat.toFixed(6) + '&destination=' + destLng.toFixed(6) + ',' + destLat.toFixed(6) + '&key=' + AMAP_KEY;
-        fetch(url).then(function(r) { return r.json(); }).then(function(d) {
-            if (d.status === '1' && d.route && d.route.paths && d.route.paths[0]) {
-                showAmapRoute(d.route.paths[0]);
+        _amapWalk(slng, slat, destLng, destLat, function(data) {
+            if (data && data.status === '1' && data.route && data.route.paths && data.route.paths[0]) {
+                showAmapRoute(data.route.paths[0], [slat, slng], [destLat, destLng]);
             } else { drawStraightLine(slat, slng, destLat, destLng); }
-        }).catch(function() { drawStraightLine(slat, slng, destLat, destLng); });
+        });
     } else { drawStraightLine(slat, slng, destLat, destLng); }
 }
 
@@ -205,11 +286,11 @@ function drawStraightLine(slat, slng, dlat, dlng) {
     var eM = L.marker([dlat, dlng], { icon: endIcon }).addTo(map);
     currentRouteLayers.push(eM);
     var dist = getDistance(slat, slng, dlat, dlng);
-    showRoutePanel((dist / 1000).toFixed(1), Math.round(dist / 83) + '分钟', ['直线参考距离，沿步道行走更佳']);
+    showRoutePanel(fmtDist(dist), fmtDur(dist / 83 * 60), ['直线参考距离，沿步道行走更佳']);
     document.getElementById('navClearBtn').style.display = 'flex';
 }
 
-function showAmapRoute(route) {
+function showAmapRoute(route, origStart, origEnd) {
     var coords = [];
     route.steps.forEach(function(s) {
         if (s.polyline) {
@@ -219,15 +300,22 @@ function showAmapRoute(route) {
             });
         }
     });
-    var line = L.polyline(coords, { color: '#4facfe', weight: 5, opacity: 0.8, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+    // 光晕底边（宽透明线提升可见度）
+    var halo = L.polyline(coords, { color: '#ff2d55', weight: 10, opacity: 0.18, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+    currentRouteLayers.push(halo);
+    var line = L.polyline(coords, { color: '#ff2d55', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
     currentRouteLayers.push(line);
-    var last = coords[coords.length - 1];
-    var first = coords[0];
+    // 起终点使用原始坐标（景点实际位置），而非 API 吸附后的路网点
+    var startPt = origStart || coords[0];
+    var endPt = origEnd || coords[coords.length - 1];
     var startIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker start">起</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-    var sM = L.marker(first, { icon: startIcon }).addTo(map);
-    currentRouteLayers.push(sM);
+    var sM = L.marker(startPt, { icon: startIcon, zIndexOffset: 100, draggable: true }).addTo(map);
+    if (!_EDIT_MODE) sM.dragging.disable();
+    currentRouteLayers.push(sM); _spotMarkers.push(sM);
     var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker end">终</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-    var eM = L.marker(last, { icon: endIcon }).addTo(map);
+    var eM = L.marker(endPt, { icon: endIcon, zIndexOffset: 100, draggable: true }).addTo(map);
+    if (!_EDIT_MODE) eM.dragging.disable();
+    currentRouteLayers.push(eM); _spotMarkers.push(eM);
     currentRouteLayers.push(eM);
     try { map.fitBounds(line.getBounds().pad(0.15), { animate: true, duration: 1 }); } catch (e) {}
     var steps = [];
@@ -237,9 +325,8 @@ function showAmapRoute(route) {
         var d = s.distance >= 1000 ? (s.distance / 1000).toFixed(1) + 'km' : Math.round(s.distance) + 'm';
         steps.push({ text: txt, dist: d });
     });
-    var distKm = (route.distance / 1000).toFixed(1);
-    var durMin = Math.round(route.duration / 60);
-    var durStr = durMin < 60 ? durMin + '分钟' : Math.floor(durMin / 60) + 'h' + (durMin % 60) + 'min';
+    var distKm = fmtDist(route.distance);
+    var durStr = fmtDur(route.duration);
     showRoutePanel(distKm, durStr, steps);
     document.getElementById('navClearBtn').style.display = 'flex';
 }
@@ -263,14 +350,21 @@ function showRoutePanel(dist, dur, steps) {
     }
     panel.innerHTML = '<button class="route-panel-close" onclick="clearNavLine()"><svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>' +
         '<div class="route-summary"><span class="route-mode-badge">' + modeLabel + '导航</span>' +
-        '<div class="route-stats"><span class="route-stat">  ' + dist + ' km</span><span class="route-stat">  约' + dur + '</span></div></div>' +
+        '<div class="route-stats"><span class="route-stat">  ' + dist + '</span><span class="route-stat">  约' + dur + '</span></div></div>' +
         '<div class="route-steps">' + stepsHtml + '</div>';
     panel.style.display = 'block';
     panel.classList.add('visible');
 }
 
 function clearRouteLayers() {
-    currentRouteLayers.forEach(function(l) { map.removeLayer(l); });
+    currentRouteLayers.forEach(function(l) {
+        map.removeLayer(l);
+        // 同步清理 _spotMarkers 中的路线标记
+        if (l instanceof L.Marker) {
+            var idx = _spotMarkers.indexOf(l);
+            if (idx > -1) _spotMarkers.splice(idx, 1);
+        }
+    });
     currentRouteLayers = [];
 }
 
@@ -339,13 +433,30 @@ function showSubSpots(spotId) {
             '<circle cx="18" cy="26" r="11" fill="white" opacity="0.95"/>' +
             '<text x="18" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#ff6b6b" style="font-family:Noto Sans SC,sans-serif">' + num + '</text></svg>';
         var icon = L.divIcon({ className: 'custom-marker', html: svg, iconSize: [36, 48], iconAnchor: [18, 48], popupAnchor: [0, -50] });
-        var m = L.marker([sub.lat, sub.lng], { icon: icon }).addTo(map);
+        var m = L.marker([sub.lat, sub.lng], { icon: icon, draggable: true }).addTo(map);
+        if (!_EDIT_MODE) m.dragging.disable();
         m.bindTooltip(num + '. ' + sub.name, { direction: 'top', offset: [0, -46], className: 'spot-tooltip', opacity: 0.95 });
-        m.bindPopup('<div class="popup-content"><h3>' + sub.icon + ' ' + sub.name + '</h3><p>' + sub.desc + '</p>' +
-            '<div class="popup-actions"><button onclick="navTo(' + sub.lat + ',' + sub.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
-            (tourState && tourState.spotId === spotId ? '<button onclick="tourGoTo(' + i + ')" class="popup-btn popup-btn-secondary">  设为当前站</button>' : '') +
-            '</div></div>', { className: 'spot-popup', maxWidth: 280 });
+        // 重建 popup 的辅助
+        function _subPopup(s) {
+            return '<div class="popup-content"><h3>' + s.icon + ' ' + s.name + '</h3><p>' + s.desc + '</p>' +
+                '<div class="popup-actions"><button onclick="navTo(' + s.lat + ',' + s.lng + ')" class="popup-btn popup-btn-primary">  导航到此</button>' +
+                (tourState && tourState.spotId === spotId ? '<button onclick="tourGoTo(' + i + ')" class="popup-btn popup-btn-secondary">  设为当前站</button>' : '') +
+                '</div></div>';
+        }
+        m.bindPopup(_subPopup(sub), { className: 'spot-popup', maxWidth: 280 });
+        // 拖拽校准
+        (function(marker, s, idx) {
+            marker.on('dragend', function(e) {
+                var np = e.target.getLatLng();
+                s.lat = np.lat; s.lng = np.lng;
+                marker.unbindPopup();
+                marker.bindPopup(_subPopup(s), { className: 'spot-popup', maxWidth: 280 });
+                marker.unbindTooltip();
+                marker.bindTooltip((idx + 1) + '. ' + s.name, { direction: 'top', offset: [0, -46], className: 'spot-tooltip', opacity: 0.95 });
+            });
+        })(m, sub, i);
         subMarkers.push(m);
+        _spotMarkers.push(m);
     });
     if (subs.length > 0) {
         var bounds = subs.map(function(s) { return [s.lat, s.lng]; });
@@ -354,7 +465,11 @@ function showSubSpots(spotId) {
 }
 
 function clearSubSpots() {
-    subMarkers.forEach(function(m) { map.removeLayer(m); });
+    subMarkers.forEach(function(m) {
+        map.removeLayer(m);
+        var idx = _spotMarkers.indexOf(m);
+        if (idx > -1) _spotMarkers.splice(idx, 1);
+    });
     subMarkers = [];
 }
 window.showSubSpots = showSubSpots;
@@ -421,10 +536,9 @@ function fetchWalkingRoute(fromLat, fromLng, toLat, toLng, callback) {
         callback(null, distM, distM / 83 * 60);
         return;
     }
-    var url = 'https://restapi.amap.com/v3/direction/walking?origin=' + fromLng.toFixed(6) + ',' + fromLat.toFixed(6) + '&destination=' + toLng.toFixed(6) + ',' + toLat.toFixed(6) + '&key=' + AMAP_KEY;
-    fetch(url).then(function(r) { return r.json(); }).then(function(d) {
-        if (d.status === '1' && d.route && d.route.paths && d.route.paths[0]) {
-            var route = d.route.paths[0];
+    _amapWalk(fromLng, fromLat, toLng, toLat, function(data) {
+        if (data && data.status === '1' && data.route && data.route.paths && data.route.paths[0]) {
+            var route = data.route.paths[0];
             var coords = [];
             route.steps.forEach(function(s) {
                 if (s.polyline) {
@@ -438,7 +552,7 @@ function fetchWalkingRoute(fromLat, fromLng, toLat, toLng, callback) {
         } else {
             callback(null, distM, distM / 83 * 60);
         }
-    }).catch(function() { callback(null, distM, distM / 83 * 60); });
+    });
 }
 
 function navMulti(waypoints) {
@@ -453,16 +567,46 @@ function navMulti(waypoints) {
         var label = i === 0 ? '起' : i === waypoints.length - 1 ? '终' : String(i);
         var cls = i === 0 ? 'start' : i === waypoints.length - 1 ? 'end' : 'waypoint';
         var endIcon = L.divIcon({ className: 'route-endpoint', html: '<div class="endpoint-marker ' + cls + '">' + label + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-        var m = L.marker([wp[0], wp[1]], { icon: endIcon, zIndexOffset: 10 }).addTo(map);
+        var m = L.marker([wp[0], wp[1]], { icon: endIcon, zIndexOffset: 10, draggable: true }).addTo(map);
+        if (!_EDIT_MODE) m.dragging.disable();
+        (function(marker, wpIdx) {
+            marker.on('dragend', function(e) {
+                var np = e.target.getLatLng();
+                waypoints[wpIdx] = [np.lat, np.lng];
+                // 重绘多段路径
+                clearRouteLayers();
+                navMulti(waypoints);
+            });
+        })(m, i);
         currentRouteLayers.push(m);
+        _spotMarkers.push(m);
     });
 
-    var colors = ['#4facfe', '#ff6b9d', '#ffa502', '#7bed9f', '#a29bfe', '#70a1ff', '#fd79a8', '#00cec9'];
+    var colors = ['#ff2d55', '#ff9500', '#ffcc00', '#34c759', '#5ac8fa', '#af52de', '#ff6482', '#30d158'];
     var legsTotal = waypoints.length - 1;
     var legsDone = 0;
     var totalDist = 0;
     var totalDur = 0;
     var hasRealRoute = false;
+
+    function finishRoutePanel() {
+        var distKm = fmtDist(totalDist);
+        var durStr = fmtDur(totalDur);
+        var tip = hasRealRoute ? legsTotal + '段路径已绘制' : '直线参考连线，建议沿步道行走';
+        showRoutePanel(distKm, durStr, [tip]);
+        document.getElementById('navClearBtn').style.display = 'flex';
+        try {
+            var allBounds = L.latLngBounds(waypoints);
+            map.fitBounds(allBounds.pad(0.15), { animate: true, duration: 0.5 });
+        } catch (e) {}
+    }
+
+    var safetyTimer = setTimeout(function() {
+        if (legsDone < legsTotal) {
+            legsDone = legsTotal; // 强制完成，用已累积的 fallback 数据
+            finishRoutePanel();
+        }
+    }, 10000);
 
     for (var i = 0; i < legsTotal; i++) {
         (function(idx) {
@@ -481,23 +625,15 @@ function navMulti(waypoints) {
                     map.removeLayer(fLine);
                     var idxInLayers = currentRouteLayers.indexOf(fLine);
                     if (idxInLayers > -1) currentRouteLayers.splice(idxInLayers, 1);
-                    var line = L.polyline(coords, { color: color, weight: 4, opacity: 0.8, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+                    var line = L.polyline(coords, { color: color, weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
                     currentRouteLayers.push(line);
                     totalDist = totalDist - fallDist + dist;
                     totalDur = totalDur - fallDist / 83 * 60 + dur;
                 }
                 legsDone++;
                 if (legsDone >= legsTotal) {
-                    var distKm = (totalDist / 1000).toFixed(2);
-                    var durMin = Math.round(totalDur / 60);
-                    var durStr = durMin < 60 ? durMin + '分钟' : Math.floor(durMin / 60) + 'h' + (durMin % 60) + 'min';
-                    var tip = hasRealRoute ? legsTotal + '段路径已绘制' : '直线参考连线，建议沿步道行走';
-                    showRoutePanel(distKm, durStr, [tip]);
-                    document.getElementById('navClearBtn').style.display = 'flex';
-                    try {
-                        var allBounds = L.latLngBounds(waypoints);
-                        map.fitBounds(allBounds.pad(0.15), { animate: true, duration: 0.5 });
-                    } catch (e) {}
+                    clearTimeout(safetyTimer);
+                    finishRoutePanel();
                 }
             });
         })(i);
@@ -568,14 +704,13 @@ function drawTourLeg(idx) {
     var cached = routeCache[key];
 
     if (cached && cached.coords && cached.coords.length > 1) {
-        var line = L.polyline(cached.coords, { color: '#4facfe', weight: 5, opacity: 0.85, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+        var line = L.polyline(cached.coords, { color: '#ff2d55', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
         currentRouteLayers.push(line);
-        var durStr = Math.round(cached.dur / 60) < 1 ? '<1分钟' : Math.round(cached.dur / 60) + '分钟';
-        showRoutePanel((cached.dist / 1000).toFixed(2), durStr, ['前往第' + (idx + 2) + '站：' + to.name]);
+        showRoutePanel(fmtDist(cached.dist), fmtDur(cached.dur), ['前往第' + (idx + 2) + '站：' + to.name]);
     } else {
         drawTourFallbackLine(from.lat, from.lng, to.lat, to.lng, idx);
         var distM = cached ? cached.dist : getDistance(from.lat, from.lng, to.lat, to.lng);
-        showRoutePanel((distM / 1000).toFixed(2), Math.round(distM / 83) + '分钟', ['前往第' + (idx + 2) + '站：' + to.name + (cached && cached.loading ? '（精确路径加载中…）' : '')]);
+        showRoutePanel(fmtDist(distM), fmtDur(distM / 83 * 60), ['前往第' + (idx + 2) + '站：' + to.name + (cached && cached.loading ? '（精确路径加载中…）' : '')]);
     }
     document.getElementById('navClearBtn').style.display = 'flex';
 }
@@ -696,6 +831,38 @@ var AREA_NAMES = {
     huanghelou: '黄鹤小智'
 };
 
+// ===== 编辑模式 · 坐标导出 =====
+function toggleEditMode() {
+    _EDIT_MODE = !_EDIT_MODE;
+    _spotMarkers.forEach(function(m) {
+        if (_EDIT_MODE) m.dragging.enable();
+        else m.dragging.disable();
+    });
+    var panel = document.getElementById('editPanel');
+    if (panel) panel.style.display = _EDIT_MODE ? 'block' : 'none';
+    console.log('[编辑模式] ' + (_EDIT_MODE ? '开启 — 可拖拽标点' : '关闭'));
+}
+
+function exportCoords() {
+    var lines = [];
+    lines.push('// ===== ' + AREA + ' - center =====');
+    lines.push(AREA + ': {');
+    lines.push('    center: [' + CFG.center[0].toFixed(6) + ', ' + CFG.center[1].toFixed(6) + '],');
+    lines.push('');
+    lines.push('    // gcj_spots (校准后):');
+    SCENIC_SPOTS.forEach(function(s) {
+        lines.push('    { id:' + s.id + ', lat:' + s.lat.toFixed(6) + ', lng:' + s.lng.toFixed(6) + ', name:\'' + s.name + '\' }');
+    });
+    lines.push('}');
+    var out = lines.join('\n');
+    var ta = document.getElementById('exportOutput');
+    if (ta) { ta.value = out; ta.style.display = 'block'; ta.select(); }
+    try { navigator.clipboard.writeText(out); } catch(e) {}
+    console.log('===== 坐标已导出 =====\n' + out);
+}
+window.toggleEditMode = toggleEditMode;
+window.exportCoords = exportCoords;
+
 document.addEventListener('DOMContentLoaded', function() {
     initMap();
     setMapView('2d');
@@ -725,4 +892,27 @@ document.addEventListener('DOMContentLoaded', function() {
             this.setAttribute('data-layer', next);
         });
     }
+
+    // 编辑模式面板（默认隐藏，Ctrl+Shift+E 开关）
+    var panel = document.createElement('div');
+    panel.id = 'editPanel';
+    panel.style.display = 'none';
+    panel.innerHTML = '<div style="position:fixed;top:54px;right:10px;z-index:10000;background:rgba(26,26,46,0.95);border:2px solid #ff6b6b;border-radius:10px;padding:12px;max-width:360px;font-size:12px;color:#eee;box-shadow:0 4px 20px rgba(0,0,0,0.5);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+        '<strong style="color:#ff6b6b;"> 编辑模式 · ' + CFG.name + '</strong>' +
+        '<span style="font-size:10px;color:rgba(200,210,220,0.5);">拖拽标点校准 · Ctrl+Shift+E 开关</span></div>' +
+        '<textarea id="exportOutput" readonly style="display:none;width:100%;height:200px;background:rgba(0,0,0,0.4);color:#4facfe;border:1px solid rgba(79,172,254,0.3);border-radius:6px;padding:6px;font-size:10px;font-family:Consolas,monospace;resize:vertical;margin-bottom:6px;"></textarea>' +
+        '<div style="display:flex;gap:6px;">' +
+        '<button onclick="exportCoords()" style="flex:1;padding:6px 12px;background:linear-gradient(135deg,#ff6b6b,#ee5a24);border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;"> 复制坐标</button>' +
+        '<button onclick="var t=document.getElementById(\'exportOutput\');if(t)t.style.display=t.style.display===\'none\'?\'block\':\'none\';" style="padding:6px 12px;background:rgba(79,172,254,0.15);border:1px solid rgba(79,172,254,0.3);color:#4facfe;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;">展开/收起</button></div>' +
+        '<p style="font-size:10px;color:rgba(200,210,220,0.4);margin-top:6px;">拖拽标点到正确位置 → 点"复制坐标" → 粘贴给我更新 data.js</p></div>';
+    document.body.appendChild(panel);
+
+    // 快捷键：Ctrl+Shift+E 切换编辑模式
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+            e.preventDefault();
+            toggleEditMode();
+        }
+    });
 });
